@@ -186,3 +186,196 @@ Se *non conosci* linux o non ne hai dimestichezza puoi contribuire mediante un l
   
 
 
+
+# Generare messaggi WhatsApp
+
+`genera_wa.py` prepara un file UTF-8 `WA-AAAA-MM-GG.txt` per ciascuna data,
+con lo stile degli esempi in `examples/`. L'invocazione è manuale: il programma
+non invia messaggi e non pianifica esecuzioni.
+
+## Installazione
+
+Servono Python 3.10 o successivo, i dati di fuso orario Europe/Rome normalmente
+presenti su Linux e BeautifulSoup 4. Dalla directory del progetto:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+```
+
+Nei comandi seguenti usare `.venv/bin/python` al posto di `python3` se si è
+installata la dipendenza nell'ambiente virtuale.
+
+## Comandi
+
+```bash
+# Una data o una lista di date; --date può anche essere ripetuto.
+python3 genera_wa.py --date 2026-05-31
+python3 genera_wa.py --date 2026-05-17 2026-05-24 2026-05-31 2026-06-14
+
+# Le prossime tre domeniche; se oggi è domenica, si parte dalla successiva.
+python3 genera_wa.py --next-sundays 3
+
+# I prossimi sette giorni, esclusa la data base.
+python3 genera_wa.py --next-days 7
+
+# Le prossime tre domeniche calcolate da una data base esplicita.
+python3 genera_wa.py --next-sundays 3 --base-date 2026-09-20
+
+# La prossima domenica e quella seguente.
+python3 genera_wa.py --next-sundays 2 --base-date next-sunday
+
+# Scegliere la seconda liturgia CEI per una data che ne presenta più di una.
+python3 genera_wa.py --base-date 2026-06-14 --next-sundays 10 --choose 2026-06-28=2
+
+# Più scelte nello stesso comando.
+python3 genera_wa.py --date 2026-06-28 2026-12-25 --choose 2026-06-28=2 2026-12-25=3
+
+# Directory di destinazione personalizzata.
+python3 genera_wa.py --next-sundays 1 --output messaggi/
+
+# Eventuale directory alternativa dei PDF già estratti.
+python3 genera_wa.py --date 2026-05-31 --pdf-root /percorso/output
+
+python3 genera_wa.py --help
+```
+
+Il default è `wa-msg/` nella directory del progetto. Anche il default dei PDF,
+`output/`, è relativo al progetto, indipendentemente dalla directory di lancio.
+I percorsi relativi passati esplicitamente con `--output` o `--pdf-root` sono
+invece relativi alla directory di lancio. I duplicati nella lista delle date
+vengono eliminati conservandone l'ordine. Non c'è un'opzione `--year`.
+
+`--next-sundays X` genera le prossime X domeniche; `--next-days N` genera i
+prossimi N giorni di calendario. Entrambe escludono la data base. `--base-date`
+accetta una data ISO, `today` (default, fuso Europe/Rome) oppure `next-sunday`.
+Quest'ultimo valore identifica direttamente la prossima domenica, quindi
+`--next-sundays 1 --base-date next-sunday` genera quella domenica. `--base-date`
+non è valida insieme a `--date` quando contiene una data o `next-sunday`.
+
+Quando la pagina CEI contiene più liturgie complete, `--choose AAAA-MM-GG=N`
+seleziona la numero N, contando da 1 nell'ordine mostrato dalla pagina. L'opzione
+accetta più valori e può essere ripetuta. Ogni data scelta deve appartenere alle
+date elaborate e non può comparire due volte. Senza `--choose`, vengono generate
+tutte le liturgie in file numerati, per esempio `WA-2026-06-28_1.txt` e
+`WA-2026-06-28_2.txt`. Un eventuale vecchio file senza suffisso non viene
+cancellato e viene segnalato a terminale. Con `--choose` si genera soltanto il
+file senza suffisso della liturgia selezionata.
+
+La scelta separa correttamente titolo, colore e colletta, ma non rende supportato
+un tipo di Messa che il catalogo non sa associare a un PDF. Vigilia, notte,
+aurora, ferie, formulari alternativi e altre celebrazioni non riconosciute
+continuano quindi a essere segnalati come anomalie da gestire manualmente.
+Collette introdotte da «Oppure», forme brevi, letture e antifone alternative
+sono parti interne della stessa liturgia e non ricevono un numero `--choose`.
+
+## Fonte e regole del messaggio
+
+Il programma segue il redirect `https://www.bzimage.it/cei/AAAA-MM-GG` e legge
+**la pagina finale CEI**. Questa è la fonte scelta per data, celebrazione,
+colore e colletta. Per esempio, il 31/05/2026 il redirect raggiunge
+[la liturgia CEI del giorno](https://www.chiesacattolica.it/liturgia-del-giorno/?data-liturgia=20260531).
+La data nel corpo della pagina viene verificata: una risposta HTTP riuscita
+non basta a garantire che sia stata restituita la liturgia richiesta.
+
+La preghiera è sempre la colletta: la seconda quando disponibile, altrimenti
+l'unica presente. Se le collette sono tre, viene comunque scelta la seconda.
+Rubriche e altre preghiere vengono escluse; si conserva la conclusione fornita
+dalla CEI, senza aggiungere puntini o formule assenti nella fonte.
+Il titolo dopo `➕` è racchiuso fra asterischi per il grassetto WhatsApp; la
+colletta dopo `🙏` è racchiusa fra underscore per il corsivo. Entrambi sono
+normalizzati su una sola riga, così la formattazione resta continua.
+
+Il titolo CEI determina la celebrazione da associare al PDF, comprese le feste
+che sostituiscono una domenica. Per A/B/C si usa l'indicazione nel titolo; quando
+manca, si calcola il ciclo tenendo conto del cambio alla prima domenica di
+Avvento. Non si ricostruiscono autonomamente tutte le precedenze del calendario.
+
+Nei messaggi rimangono i tre collegamenti uniformi CEI, Vangelodelgiorno e
+LaChiesa. Questi ultimi due non sono fonti alternative automatiche del parser.
+A Pasqua e Pentecoste è aggiunto il promemoria della sequenza. Il footer è fisso:
+
+```text
+ℹ️Maggiori info:
+https://www.bzimage.it/4W
+```
+
+## PDF e gestione degli errori
+
+Il programma **non esegue `run.sh`, non scarica lezionari e non legge `spec/`**:
+i PDF necessari devono essere già presenti e coerenti in `output/`, secondo
+le convenzioni dei codici di estrazione. Per esempio:
+
+```text
+output/DF/A/TO/DF-A-TO-11-XI.pdf
+output/DF/A/TO/11-XI.pdf
+```
+
+Sono riconosciute le forme PREFIX e NOPREFIX. Se esistono entrambe le copie
+dello stesso estratto, viene preferita PREFIX. Due descrizioni diverse per
+lo stesso codice sono invece un'ambiguità e causano errore.
+
+Etichetta e URL del lezionario sono ricavati dalla stessa scelta: per esempio
+`[DF,A,TO,11]` per il codice `11`, mentre il titolo conserva `XI`. Il nome effettivo
+del file viene preservato e codificato per l'URL. Per le feste con estratti
+separati, la Messa del giorno è preferita all'eventuale PDF cumulativo; una
+vigilia non viene usata come ripiego.
+
+Dopo il controllo locale, il programma verifica anche l'URL pubblico
+`https://www.bzimage.it/lect/...`. Prova prima una richiesta HTTP `HEAD`; se il
+server non la supporta, usa una richiesta `GET` limitata al primo byte. Se il
+file non è raggiungibile, il messaggio viene comunque scritto come bozza.
+
+Sono supportate le domeniche e le feste DF riconosciute in
+`wa_messages/lectionary.py`. Le date esplicite possono anche essere feste non
+domenicali riconosciute, ma non è un generatore per tutti i giorni feriali.
+Una nuova convenzione di codici o celebrazione richiede di aggiornare il mapping.
+La copertura incompleta di `spec/` è normale: ciò che conta è il PDF disponibile.
+
+PDF locale mancante o ambiguo, celebrazione non riconosciuta, vigilia, PDF
+pubblico non raggiungibile, colore assente e colletta assente producono una
+`BOZZA`. Il file contiene in apertura `⚠️ MESSAGGIO DA COMPLETARE ⚠️` e un
+avviso specifico nel punto da correggere. Non vengono inventati link o testi.
+
+Rete o pagina CEI non disponibile, data errata e HTML che non permette di
+separare con sicurezza le celebrazioni producono invece `ERRORE`, senza file.
+
+Ogni data viene elaborata indipendentemente: un errore non interrompe le date
+successive e i messaggi riusciti vengono comunque creati o sostituiti
+atomicamente. Al termine, il riepilogo su stderr distingue `OK`, `BOZZA` ed
+`ERRORE`; le liturgie multiple sono identificate anche con `#1`, `#2`, ecc. I
+percorsi generati restano su stdout. Il codice d'uscita è 0 solo se tutti i file
+sono `OK`, 1 se esiste almeno una bozza o un errore e 2 per argomenti non validi.
+
+## Manutenzione e test
+
+La parte soggetta ai cambiamenti HTML è separata:
+
+| File | Responsabilità |
+| --- | --- |
+| `wa_messages/cei.py` | Parser CEI, puro: HTML in ingresso, dati normalizzati in uscita |
+| `wa_messages/fetch.py` | Richieste HTTP e redirect |
+| `wa_messages/models.py` | Contratto dei dati della celebrazione |
+| `wa_messages/lectionary.py` | Associazione alla gerarchia e ai codici dei PDF |
+| `wa_messages/message.py` | Formato WhatsApp e footer |
+| `wa_messages/cli.py` | Date richieste e scrittura dei messaggi |
+
+Per adattarsi a un cambiamento del sito, modificare il parser e i test senza
+mescolare rete, ricerca dei PDF o template. Un nuovo sito richiederebbe un
+adapter separato che restituisca lo stesso tipo `Celebration`.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+I test sono offline, usano testi liturgici inventati e non richiedono i PDF
+personali né `pdftk`. Per verificare un cambiamento HTML, aggiungere anche un
+controllo su poche pagine CEI reali con una, due e tre collette.
+
+Le istruzioni complessive del progetto sono in [AGENTS.md](AGENTS.md), lo stato
+del lavoro in [HANDOFF.md](HANDOFF.md) e le incongruenze preesistenti con proposte
+di correzione manuale in [ERRORS_FOUND.md](ERRORS_FOUND.md). Quest'ultimo non è
+letto o aggiornato dal generatore. Le sezioni storiche precedenti del README
+contengono dettagli superati, elencati nel registro degli errori; in particolare
+`extract` richiede oggi due argomenti finali, codice e descrizione, e `N` non
+contribuisce più al nome del file.

@@ -1,0 +1,137 @@
+# Passaggio di consegne
+
+Aggiornato: 20 settembre 2026.
+
+## Richiesta e scelte concordate
+
+Studiare `run.sh`, tutti gli `exec.sh` di `spec/` e gli esempi WhatsApp, quindi
+implementare un generatore manuale per una o poche domeniche. I PDF dovrebbero
+già esistere in `output/`; se mancano viene prodotta una bozza. `spec/` è intenzionalmente
+incompleta. Nessun cron, invio WhatsApp o esecuzione automatica degli estrattori.
+
+`bzimage.it/cei|vdg|lc/AAAA-MM-GG` è un servizio di redirect. Si analizza la pagina
+finale della fonte e si mantengono nel messaggio i link uniformi degli esempi.
+È stata scelta CEI: HTML server-side con data, titolo, colore e colletta, senza
+necessità di JavaScript. Vangelodelgiorno/LaChiesa restano link per il lettore;
+non sono implementati come fonti alternative automatiche.
+
+La preghiera è la colletta, scegliendo la seconda quando disponibile. La pagina
+CEI del Battesimo, 11/01/2026, ne contiene tre: è stata comunicata all'utente
+l'applicazione della regola della seconda anche in quel caso. Footer invariabile:
+
+```text
+ℹ️Maggiori info:
+https://www.bzimage.it/4W
+```
+
+Il titolo dopo `➕` è in grassetto WhatsApp (`*titolo*`) e la colletta dopo `🙏`
+è in corsivo (`_colletta_`). Entrambi sono sempre resi su una sola riga.
+
+L'utente ha chiesto esplicitamente di isolare il parser perché l'HTML può cambiare.
+
+## Implementazione
+
+- `genera_wa.py`: entrypoint.
+- `wa_messages/models.py`: dati normalizzati ed errori applicativi.
+- `wa_messages/fetch.py`: HTTP con timeout, redirect, controllo host finale CEI.
+- `wa_messages/cei.py`: solo parsing HTML e verifica della data del corpo;
+  niente rete, file PDF o template. Esclude rubriche e altre preghiere.
+- `wa_messages/lectionary.py`: mapping titolo -> tempo/codice e ricerca in
+  `output/DF/<ciclo>/<tempo>`. Supporta PREFIX, NOPREFIX e BOTH, preferisce
+  PREFIX quando entrambe le copie dello stesso estratto esistono. Nessuna
+  interpretazione o esecuzione di `spec/`.
+- `wa_messages/message.py`: formato degli esempi, seconda colletta, sequenza
+  per Pasqua/Pentecoste e footer fisso.
+- `wa_messages/cli.py`: scelta delle date, isolamento degli errori per data,
+  riepilogo finale e sostituzione atomica dei singoli file riusciti.
+- `requirements.txt`: BeautifulSoup 4; Python >= 3.10.
+- `tests/`: test offline con HTML sintetico modellato sulle pagine reali.
+
+Uso:
+
+```bash
+python3 genera_wa.py --date 2026-05-17 2026-05-24 2026-05-31 2026-06-14
+python3 genera_wa.py --next-sundays 3
+python3 genera_wa.py --next-days 7
+python3 genera_wa.py --next-sundays 3 --base-date 2026-09-20
+python3 genera_wa.py --next-sundays 1 --base-date next-sunday
+python3 genera_wa.py --next-sundays 10 --base-date 2026-06-14 --choose 2026-06-28=2
+python3 genera_wa.py --next-sundays 1 --output messaggi/
+python3 -m unittest discover -s tests -v
+```
+
+`--base-date` può essere una data ISO, `today` (default) o `next-sunday`.
+Quest'ultimo valore è direttamente la prossima domenica; gli altri valori sono
+esclusi dalle opzioni next. Default `wa-msg/` e `output/` sono ancorati al progetto;
+percorsi espliciti relativi sono interpretati rispetto alla directory di lancio.
+`--choose DATA=N` seleziona uno dei blocchi CEI completi in ordine da 1. Senza
+scelta, una pagina multipla genera file `_1`, `_2`, ecc.; un vecchio file senza
+suffisso viene conservato e segnalato. La selezione
+non aggiunge mapping per vigilie, notte, aurora o altri formulari non supportati,
+che diventano bozze da risolvere manualmente.
+I file delle stesse date vengono sostituiti dopo la validazione del gruppo.
+
+Il riferimento al lezionario usa sempre il codice del file: per esempio
+`[DF,A,TO,11]`, non `IX` dell'esempio errato. Il titolo conserva il numero romano.
+Quando CEI non riporta A/B/C, il ciclo viene calcolato con il passaggio all'Avvento.
+Le precedenze delle celebrazioni vengono invece demandate alla pagina CEI.
+
+## Verifiche effettuate
+
+- 45 test offline superati: parser, una/due/tre collette, rubriche, HTML inatteso,
+  data diversa, contenuto non pubblicato, errori HTTP, verifica web con HEAD e
+  fallback GET, PDF mancanti/ambigui, PREFIX/NOPREFIX/BOTH, ciclo all'Avvento,
+  `--base-date`, festività, CLI, formattazione WhatsApp e footer.
+- Letti 15 HTML reali CEI: 13 celebrazioni normalizzate e associate ai PDF locali
+  (04/01, 11/01, 29/03, 05/04, 12/04, 17/05, 24/05, 31/05, 07/06, 14/06,
+  27/09, 01/11 del 2026 e 09/11 del 2025).
+- La pagina del 29/11/2026 è leggibile ma richiede un PDF dell'anno B assente:
+  errore previsto, senza ripiego su A o C.
+- Il 25/12/2026 CEI risponde «Nessun Contenuto Trovato» al momento della verifica:
+  errore previsto, distinto da un PDF mancante.
+- Eseguito `--next-sundays 2` il 20/09/2026: creati i messaggi per 27/09 e
+  04/10/2026. Verificati footer fisso e presenza del PDF per tutti e sei i
+  messaggi generati; `git diff --check` senza errori.
+- Verificato realmente con HTTP 200 e `Content-Type: application/pdf` l'URL
+  pubblico del 27/09/2026 sotto `bzimage.it/lect/`.
+- Provato realmente `--base-date 2026-06-14 --next-sundays 10`: l'errore CEI
+  del 28/06 non ha interrotto il processo; generati 9 messaggi e riportato un
+  errore nel riepilogo finale.
+- Provato realmente `--date 2026-06-28 --choose 2026-06-28=2`: selezionata la
+  XIII domenica, verificato il PDF pubblico e generato il messaggio corretto.
+- Provato realmente `--date 2026-06-28` senza scelta: generati `_1` e `_2`;
+  la vigilia è `BOZZA` con avviso inline, la XIII domenica è `OK` con PDF
+  pubblico verificato. Il precedente file senza suffisso è stato conservato e
+  segnalato nel riepilogo.
+- Eseguita realmente la CLI online per le quattro date degli esempi; messaggi
+  disponibili in `wa-msg/WA-2026-{05-17,05-24,05-31,06-14}.txt`.
+  Confrontati con gli esempi: stessi link ai PDF e stesse collette, riferimenti
+  corretti, conclusioni della preghiera come nella fonte invece dei puntini.
+
+Gli HTML completi usati per l'esplorazione sono temporanei in `/tmp/cei.html` e
+`/tmp/wa-cei-research/`: non farvi affidamento in sessioni future. La fixture
+versionabile usa testi di prova, non una copia integrale delle pagine CEI.
+
+## Limiti e lavori separati
+
+- Supportate domeniche e feste riconosciute del lezionario DF. Feriali, vigilie
+  e celebrazioni locali sconosciute producono bozze esplicite; le pagine con più
+  celebrazioni generano un file numerato per ciascun blocco.
+- Lo schema dei codici degli anni futuri deve seguire le convenzioni esistenti;
+  se una nuova specifica usa altri codici, aggiornare mapping e test.
+- Oltre alla presenza locale, il generatore verifica l'URL pubblico del PDF con
+  HEAD e fallback GET limitato al primo byte. Non verifica il contenuto completo
+  o la correttezza delle pagine; assume output coerente come richiesto.
+- HTML CEI futuro, rete non disponibile o celebrazione non ancora pubblicata
+  possono impedire la generazione. Il parser è isolato proprio per manutenerlo.
+- Ogni celebrazione è indipendente: gli errori non interrompono quelle successive.
+  Il riepilogo distingue `OK`, `BOZZA` ed `ERRORE`; il codice di uscita è 1 se
+  compare almeno una bozza o un errore.
+- `ERRORS_FOUND.md` contiene correzioni manuali proposte e due sospetti di
+  paginazione da verificare sui PDF. Nessuna correzione agli `exec.sh`, agli
+  script Bash o agli esempi è stata applicata. Non introdurre dipendenze Python
+  da quel registro: è documentazione per persone/agenti.
+- Leggere `AGENTS.md` per le convenzioni complete e le precauzioni su nomi PDF,
+  DELTA, foglie `final`, file preesistenti e rigenerazione degli estratti.
+
+Non sono stati eseguiti commit o push, né modificati o rigenerati i PDF.

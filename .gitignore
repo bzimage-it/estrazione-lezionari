@@ -1,1 +1,6 @@
 *~
+/output/
+/wa-msg/
+/.venv/
+__pycache__/
+find_path.sh

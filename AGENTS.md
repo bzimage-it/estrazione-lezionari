@@ -1,0 +1,156 @@
+# Indicazioni per lavorare sul progetto
+
+## Scopo e vincoli concordati
+
+Il progetto estrae dai lezionari cattolici PDF per singole celebrazioni, omettendo
+figure, pagine bianche e pagine non necessarie alla proclamazione. `output/`
+rispecchia l'indice dei lezionari in forma abbreviata ed è pubblicabile tale e
+quale sotto `https://www.bzimage.it/lect/`. Nomi e percorsi costituiscono quindi
+un'interfaccia pubblica: una rinomina cambia i link già distribuiti.
+
+Il generatore Python prepara file di testo per WhatsApp, su invocazione manuale.
+Non sono richiesti cron, invii automatici, pubblicazione o rigenerazione dei PDF.
+La copertura di `spec/` è intenzionalmente incompleta e crescerà nel tempo.
+Per le date richieste si assume che i PDF siano già presenti e coerenti in
+`output/`; un PDF assente deve produrre una bozza chiaramente marcata.
+
+Non includere PDF originali o estratti nei commit. Conservare i file locali
+estranei alla modifica; all'inizio di questa attività erano presenti numerosi
+PDF, file ausiliari ed esempi non tracciati. `output/`, `wa-msg/`, `.venv/` e le
+cache Python sono esclusi da Git. Una destinazione personalizzata dei messaggi
+non è automaticamente esclusa.
+
+## Estrazione Bash e struttura di spec
+
+- `run.sh <directory-in-spec> PREFIX|NOPREFIX|BOTH` si posiziona nella propria
+  directory ed esegue tramite `source` un solo `exec.sh`, passando la directory
+  del genitore come primo argomento. Non visita da solo le directory figlie.
+- Ogni `exec.sh` include prima il genitore con
+  `source $1/exec.sh $(dirname $1)`, fino a `spec/exec.sh`, che non include altro.
+  Gli script condividono funzioni e variabili: non sono programmi indipendenti.
+  L'anno B contiene ancora un'inizializzazione incompleta: vedere il registro.
+- `run_all.sh [modalità]` cerca le directory con il marcatore vuoto `final` e
+  invoca `run.sh` per ciascuna; la modalità predefinita è `PREFIX`.
+  **Semantica richiesta:** `final` identifica una foglia e deve interrompere la
+  discesa. **Implementazione corrente:** `find` cerca tutti i marcatori senza
+  potare la visita. Non confondere le due cose; vedere `ERRORS_FOUND.md`.
+- `SHORT`, `THISLEVEL` e `LEVEL1`, `LEVEL2`, ecc. definiscono l'alberatura breve.
+  `DF` significa Domenicale e Festivo; `FETF` significa Feriale Tempi Forti.
+  In DF il secondo livello è A/B/C e il terzo è il tempo; in FETF il tempo è
+  già al secondo livello. Non assumere profondità identica in tutti i rami.
+- Tempi: `AVV`, `NAT`, `TQ`, `TRI`, `TP`, `TO`, `SDSTO`, `DPDS`.
+  `TRI` è il Triduo pasquale, **non** la Trinità, che è `SDSTO/1`.
+- I livelli superiori impostano `MASTER_PDF_URL`, `MASTER_PDF_MD5` e chiamano
+  `download_master_pdf`. La copia di lavoro è `<MD5>.pdf`; il checksum vincola
+  le specifiche a un PDF preciso. Nell'anno A il livello superiore estrae anche
+  `OLM`: le estrazioni non sono necessariamente limitate alle foglie.
+- Firma effettiva: `extract <pagine...> <codice> <descrizione>`. Gli ultimi due
+  argomenti formano `<codice>-<descrizione>.pdf`. I precedenti sono le specifiche
+  di pagine, tradotte da `extract` prima di passare a `pdftk cat`.
+- `DELTA` è la differenza fra posizione fisica nel PDF e numerazione stampata;
+  viene sommato a ogni numero della specifica. Per saltare una figura indicare
+  intervalli disgiunti e riallineare `DELTA` per le estrazioni successive.
+  Le pagine non essenziali sono escluse manualmente, non riconosciute dal software.
+  Usare aritmetica esplicita, per esempio `DELTA=$((DELTA + 1))`: su una variabile
+  Bash normale `DELTA+=1` concatena una stringa.
+- `N` è ancora incrementato, ma il padding calcolato non viene usato nel nome.
+  I codici (come `01`, `6A`, `0624b`) sono scritti nelle chiamate `extract`.
+- `PREFIX` ripete la gerarchia nel basename; `NOPREFIX` la omette; `BOTH` crea
+  entrambe le forme. Esempio: `DF/A/TO/DF-A-TO-11-XI.pdf` e
+  `DF/A/TO/11-XI.pdf`. Non normalizzare automaticamente maiuscole, zeri o suffissi.
+- Un PDF di destinazione già esistente viene saltato. Correggere `exec.sh` non
+  aggiorna gli estratti già generati: pianificare una rigenerazione mirata quando
+  richiesta, senza cancellare indiscriminatamente `output/`.
+
+Dipendenze effettive dell'estrazione: Bash, curl, pdftk, Perl, sed e utilità
+Unix (`md5sum`, `find`, `xargs`, `seq`, ecc.). La documentazione storica nel README
+contiene descrizioni superate: confrontarle sempre con il codice.
+`find_path.sh` elenca URL degli estratti presenti; `wav2mp3.sh` è un ausiliario
+audio con ffmpeg/id3 e può eliminare MP3 di destinazione. Non serve al generatore.
+
+## Generatore WhatsApp
+
+- Entrypoint: `genera_wa.py`. Python >= 3.10 e BeautifulSoup da `requirements.txt`.
+- CLI: `--date AAAA-MM-GG [AAAA-MM-GG ...]` (anche ripetibile), oppure
+  `--next-sundays X` oppure `--next-days N`. `--base-date` accetta una data,
+  `today` (default) o `next-sunday`; quest'ultimo seleziona direttamente la
+  prossima domenica. Una data ISO o `today` è la base esclusa dalle opzioni
+  next. `--base-date` non è valida con `--date` quando non è `today`.
+  `--choose AAAA-MM-GG=N` seleziona, con indice da 1, uno dei blocchi liturgici
+  completi pubblicati dalla CEI; accetta più valori e può essere ripetuta.
+  `--output` ha default `<progetto>/wa-msg`; `--pdf-root` ha default
+  `<progetto>/output`. I percorsi espliciti relativi sono relativi alla cwd.
+- `wa_messages/fetch.py` gestisce HTTP e redirect. `bzimage.it` uniforma URL di
+  siti diversi; analizzare la risposta finale CEI, non la pagina di redirect.
+  La destinazione verificata è `www.chiesacattolica.it/liturgia-del-giorno/`
+  con parametro `data-liturgia=AAAAMMGG`. Nei messaggi conservare gli URL brevi
+  CEI, Vangelodelgiorno e LaChiesa degli esempi.
+- **Isolare il parser:** `wa_messages/cei.py` riceve HTML e produce
+  `Celebration`, definita in `models.py`. Non deve fare rete, cercare PDF o
+  formattare messaggi. L'HTML può cambiare: aggiornare adapter e test insieme.
+  Una nuova fonte richiede un proprio adapter con lo stesso contratto.
+- CEI è la fonte scelta per titolo, data, colore e collette. La data del corpo
+  deve coincidere con quella richiesta. Intestazione globale e URL canonical
+  possono riferirsi a un altro giorno: non usarli come dati della celebrazione.
+  Non ripiegare silenziosamente su un altro sito o su una data diversa.
+- Se CEI presenta più liturgie, senza `--choose` generarle tutte in file con
+  suffisso `_1`, `_2`, ecc. La scelta deve delimitare l'intero blocco (titolo,
+  colore, sezioni) fino al titolo successivo, senza mescolare dati. Con
+  `--choose` generare solo il file senza suffisso. `--choose` non abilita vigilia,
+  notte, aurora, ferie o mapping PDF altrimenti non supportati: segnalarli.
+- La preghiera è la **colletta**; scegliere la seconda quando disponibile,
+  anche se il sito ne presenta tre. Non includere rubriche o altre preghiere;
+  conservare il testo della fonte e la sua conclusione, senza inventare formule.
+- `wa_messages/lectionary.py` associa il titolo CEI a tempo e codice dell'estratto.
+  Per il ciclo usa l'anno A/B/C del titolo; se assente lo calcola tenendo conto
+  del cambio alla prima domenica di Avvento. La celebrazione del giorno viene
+  dalla CEI: non ricostruire autonomamente tutte le precedenze del calendario.
+- Cercare i PDF esistenti secondo la gerarchia DF, senza eseguire o interpretare
+  le specifiche Bash. Preferire PREFIX se esiste anche la stessa copia NOPREFIX.
+  Se un codice corrisponde a più descrizioni distinte, segnalare l'ambiguità.
+  Non scegliere un altro ciclo né una vigilia per compensare un PDF mancante.
+- Dopo il controllo locale, verificare anche l'URL pubblico `bzimage.it/lect/`
+  prima di scrivere. Usare HEAD e ripiegare su un GET limitato al primo byte se
+  HEAD non è supportato. Un errore web deve produrre una bozza per il solo file.
+- Il riferimento `[DF,A,TO,11]` usa il codice del file, mentre il titolo può
+  contenere `XI`. Etichetta e link provengono dallo stesso `PdfReference`.
+- `wa_messages/message.py` conserva lo stile degli esempi. Il promemoria della
+  sequenza è presente a Pasqua e Pentecoste; non estenderlo indistintamente a
+  tutte le celebrazioni che presentano una sequenza. Racchiudere il titolo dopo
+  `➕` fra `*` per il grassetto WhatsApp e la colletta dopo `🙏` fra `_` per il
+  corsivo; entrambi devono restare su una sola riga perché la formattazione sia
+  continua. Il footer deve essere sempre:
+
+  ```text
+  ℹ️Maggiori info:
+  https://www.bzimage.it/4W
+  ```
+
+- `cli.py` isola ogni celebrazione e scrive atomicamente i file. Il riepilogo
+  distingue `OK`, `BOZZA` ed `ERRORE`. Restituire 1 se compare una bozza o un
+  errore; 0 soltanto quando riescono tutte.
+- PDF locale/pubblico, mapping, colore o colletta mancanti sono recuperabili:
+  scrivere la bozza con banner iniziale e avviso nel punto interessato. Rete,
+  data discordante o HTML non separabile sono errori senza file.
+  Il supporto riguarda domeniche e feste DF riconosciute, non tutti i feriali.
+
+## Verifiche e passaggio di consegne
+
+Eseguire `python3 -m unittest discover -s tests -v` dopo modifiche funzionali.
+I test offline usano HTML rappresentativo con preghiere inventate e file
+temporanei: non dipendono dalla rete o dai PDF personali. Per modifiche al parser
+controllare anche poche pagine CEI reali, con una/due/tre collette, e il caso
+«Nessun Contenuto Trovato». Tenere gli HTML scaricati fuori dal repository.
+
+Per modifiche agli script Bash eseguire almeno `bash -n` sui file toccati.
+Per nuove specifiche o correzioni alle pagine occorre verificare il PDF originale
+e l'estratto; non dedurre una paginazione soltanto dai nomi delle celebrazioni.
+
+`ERRORS_FOUND.md` è un registro scritto e mantenuto dagli agenti/persone, con
+spiegazioni e righe per correzioni manuali. **Lo script non lo legge né lo
+arricchisce.** In questa attività le correzioni agli `exec.sh` sono state richieste
+solo come segnalazioni; non applicarle automaticamente. Separare anomalie certe
+da sospetti da verificare sulle pagine originali.
+
+Aggiornare `HANDOFF.md` con stato, scelte, verifiche e limiti rilevanti quando
+si conclude un intervento. Aggiornare questo file se cambiano le convenzioni.

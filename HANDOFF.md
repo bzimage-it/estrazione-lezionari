@@ -212,3 +212,12 @@ cumulativi. B NAT e B TQ (aggiunte dall'utente) risultano corrette.
 **Da fare:** `output/` non è ancora rigenerato; cambiano nome
 `DF-C-TO-32-XXXI` → `XXXII` e `DF-A-NAT-02-SANTA_FAMIGLIEA…` → `…FAMIGLIA…`
 (link pubblici).
+
+## Intervento del 28 novembre 2026: completati DF anni B e C
+
+Generate con `genera_spec.py proponi --json` (nomi dal modello dell'anno A):
+B TRI, TP, TO, SDSTO, DA_PROPRIO_DEI_SANTI (con cumulativi 0624, 0629, 0815
+via `--cumulativo`), C AVV e NAT. `verifica`: 78 estratti, 75 OK e 3 avvisi
+attesi sui cumulativi. Codici e descrizioni identici nei tre anni.
+Estratti prodotti in `output/` (78 nuovi PDF). I tre lezionari DF sono ora
+coperti per intero.

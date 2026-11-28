@@ -196,3 +196,4 @@ da sospetti da verificare sulle pagine originali.
 
 Aggiornare `HANDOFF.md` con stato, scelte, verifiche e limiti rilevanti quando
 si conclude un intervento. Aggiornare questo file se cambiano le convenzioni.
+

@@ -438,6 +438,30 @@ e l'albero `assisted/` rileva:
   richiederebbe `extract 491-500 0624 24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA`
   con il `DELTA` di quella riga.
 
+### 21. Refusi nell'indice del Feriale Tempo Ordinario anno dispari
+
+Confermati il 28 novembre 2026 nel PDF ufficiale CEI MD5
+`a01a8ac1bef0278a63ddbef6d927b47c` (800 pagine), scaricato dalla
+[pagina del volume](https://liturgico.chiesacattolica.it/lezionario-feriale-tempo-ordinario-anno-dispari/).
+Sono errori del PDF originale, non delle nuove specifiche.
+
+| Celebrazione | Indice stampato | Inizio stampato effettivo | Pagina fisica |
+|---|---|---|---|
+| Sabato XVI settimana | 37 (indice p. 781, fisica 794) | 372 | 378 |
+| Giovedì XXV settimana | 571 (indice p. 783, fisica 796) | 572 | 582 |
+| Martedì XXVII settimana | 611 (indice p. 783, fisica 796) | 610 | 621 |
+
+Controllati visivamente indice e pagine iniziali delle tre celebrazioni;
+le altre 201 voci corrispondono agli inizi riconosciuti nel corpo del volume.
+Le specifiche seguono le pagine effettive delle letture.
+
+Inoltre le figure alle fisiche 64, 123, 206, 281, 312, 383, 446, 467, 512,
+605, 664, 723 hanno un'intestazione tipografica «Pagina 1». Il parser le
+classifica come `BIANCA` e genera avvisi di sfasatura sulla lettura seguente:
+verificate visivamente tutte e dodici, sono figure da omettere. I `DELTA`
+delle nuove specifiche sono calcolati dalle vere pagine delle letture;
+nessuna modifica alle euristiche del parser.
+
 ## Risolto durante questa attività
 
 Il vecchio `.gitignore` conteneva solo `*~`: `output/` non era tracciata, ma non

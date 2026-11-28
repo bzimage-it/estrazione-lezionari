@@ -54,8 +54,48 @@ per eseguire tutte i livello finali dare semplicemente il comando:
 
 gli output sono generati nella cartella ```output```. Questa non fa parte del repository e rimane a disposizione dell'utente.
 
+## Directory di input e output
+
+Gli estrattori Bash accettano due variabili di ambiente:
+
+| Variabile | Default | Uso |
+|---|---|---|
+| `EXTRACT_SPECROOT` | `spec` | Radice dell'albero di specifiche, con il proprio `exec.sh` e i marcatori `final`. |
+| `EXTRACT_OUTROOT` | `output` | Directory dove scrivere gli estratti, conservando la gerarchia breve. |
+
+Se una variabile è assente o vuota viene usato il default. I percorsi possono
+essere assoluti; quelli relativi sono risolti dalla directory del progetto,
+anche quando gli script vengono lanciati da un'altra directory.
+Le variabili configurano l'estrazione Bash; la posizione dei PDF originali
+resta la directory del progetto e l'assistente Python continua a lavorare su
+`spec/`.
+
+```bash
+# Tutte le foglie di un albero alternativo, con output separato.
+export EXTRACT_SPECROOT=assisted/spec
+export EXTRACT_OUTROOT=assisted/output
+bash run_all.sh PREFIX
+
+# Una sola foglia, relativa alla radice configurata.
+bash run.sh DOMENICALE_E_FESTIVO/ANNO_A/TEMPO_DI_NATALE PREFIX
+
+# Oppure configura soltanto questa invocazione.
+EXTRACT_SPECROOT=spec EXTRACT_OUTROOT=/tmp/estratti bash run_all.sh BOTH
+
+# Ripristina i default per le invocazioni successive.
+unset EXTRACT_SPECROOT EXTRACT_OUTROOT
+```
+
+`run_all.sh` cerca i marcatori nell'albero indicato da `EXTRACT_SPECROOT`.
+`run.sh` mantiene la precedenza di un percorso esplicito esistente (per esempio
+`spec/FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_01` o un percorso assoluto);
+se l'argomento relativo non indica una directory esistente dalla radice del
+progetto, viene cercato sotto `EXTRACT_SPECROOT`.
+Una directory di output personalizzata non è automaticamente esclusa da Git.
+
 # comando run
-i comandi vanno sempre dati dalla directory base dove run.sh è contenuto.
+Gli script si posizionano nella directory del progetto e possono essere
+lanciati anche da un'altra directory, indicando il percorso dello script.
 
 sintassi del comando run:
 
@@ -245,6 +285,38 @@ python3 genera_spec.py verifica spec/.../DAL_PROPRIO_DEI_SANTI --json
 
 Codici di uscita: 0 riuscito, 1 avvisi/errori negli estratti o file non scritto,
 2 uso errato (cartella, PDF, intervallo, pagina d'inizio inesistente).
+
+## Lezionario per le celebrazioni dei Santi
+
+`spec/CELEBRAZIONI_DEI_SANTI/` usa il PDF ufficiale CEI vincolato all'MD5
+`1efbb12fbc96c54645cc707468db6b9c`. Le foglie sono i dodici mesi del Proprio
+e le sette categorie dei Comuni. `genera_spec.py proponi` riconosce questo
+volume tramite l'adapter `spec_helper/saints.py`, usato anche da `confronta`.
+
+| Ramo | Organizzazione e nomi |
+|---|---|
+| `SANTI/PRO/01`–`12` | Un PDF per celebrazione con letture, codice del giorno `02`, oppure `24a`/`24b` per vigilia/giorno, seguito dal nome. |
+| `SANTI/COM/DED`, `BVM`, `MAR`, `PAS`, `DOT`, `VER`, `SS` | Un PDF per lettura numerata: `PLFTP-01`, `PLNTP-01`, `SEC-01`, `VAN-01`. |
+
+`PLFTP` e `PLNTP` indicano le prime letture fuori del tempo pasquale e nel
+tempo pasquale; `SEC` le seconde letture e `VAN` i Vangeli. Si conserva il
+numero del volume; salmo e canto associati restano nello stesso estratto.
+Esempi: `SANTI/COM/MAR/SANTI-COM-MAR-VAN-01.pdf` in PREFIX e
+`SANTI/COM/MAR/VAN-01.pdf` in NOPREFIX. Non si aggiungono riferimenti biblici
+ai nomi dei Comuni.
+
+Le pagine del Proprio con soli rimandi ai Comuni sono documentate negli
+`exec.sh` senza creare PDF. Il Cuore Immacolato, mobile, ha codice `CI` ed è
+collocato in maggio come nel volume. Il 2 novembre conserva insieme i tre
+schemi, che condividono una pagina fisica. L'adapter produce automaticamente
+nomi e divisioni concordate e non usa i comandi interattivi di correzione.
+`verifica` applica ai Comuni i controlli di lettura singola, numero e chiusura;
+agli altri rami conserva i controlli della celebrazione completa.
+
+```bash
+python3 genera_spec.py proponi spec/CELEBRAZIONI_DEI_SANTI/PROPRIO/GENNAIO --stdout --json
+python3 genera_spec.py verifica spec/CELEBRAZIONI_DEI_SANTI/COMUNI/MARTIRI --json
+```
 
 ## Albero assistito: genera_spec.py confronta
 

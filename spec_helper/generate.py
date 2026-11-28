@@ -97,6 +97,14 @@ def generate(
     if pdf is None or not pdf.is_file():
         raise GenerationError(f"PDF del lezionario non trovato ({pdf}); usare --pdf o eseguire prima "
                               "run.sh su un livello superiore per scaricarlo")
+    # Il volume dei Santi contiene anche letture singole e titoli misti:
+    # non applicare a queste foglie le euristiche delle Messe DF/Feriali.
+    from . import saints
+    if context.md5 == saints.MD5:
+        try:
+            return saints.generate(context, pdf, pages_for(pdf), options)
+        except ValueError as exc:
+            raise GenerationError(str(exc)) from exc
     short = options.short or chain.existing_short(target) or naming.SEASON_SHORT.get(target.name)
     if not short:
         raise GenerationError("impossibile dedurre SHORT dal nome della cartella: indicare --short")

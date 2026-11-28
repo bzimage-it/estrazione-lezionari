@@ -18,8 +18,12 @@ PEGASO_SCRIPT_FILE=$(basename "$PEGASO_SOURCE")
 
 cd "$PEGASO_SCRIPT_DIR"
 
-# EXTRACT_OUTROOT permette di estrarre altrove (es. verifiche in cartelle temporanee)
+# Percorsi relativi alla directory del progetto, anche quando si lancia da altrove.
+SPECROOT="${EXTRACT_SPECROOT:-spec}"
 OUTROOT="${EXTRACT_OUTROOT:-output}"
+while [[ "$OUTROOT" != / && "$OUTROOT" == */ ]]; do
+    OUTROOT="${OUTROOT%/}"
+done
 
 set -u
 abort() {
@@ -77,7 +81,7 @@ pdftk_cmd() {
     local oo="${odir}/${prefix}${ofile}.pdf"
     # rete di sicurezza: il file deve stare sotto $OUTROOT/<livelli>/ e il
     # basename non deve iniziare con '-' (sintomo di livelli vuoti):
-    [[ "$odir" == "$OUTROOT"/?* && "$odir" != *//* ]] \
+    [[ "$odir" == "${OUTROOT%/}"/?* && "$odir" != *//* ]] \
 	|| abort 5 "directory di output non valida: '$odir'"
     [[ "${prefix}${ofile}" != -* ]] \
 	|| abort 5 "nome di output non valido: '${prefix}${ofile}.pdf'"
@@ -88,9 +92,10 @@ pdftk_cmd() {
 	# scrive su un file temporaneo e rinomina solo a successo, così un
 	# pdftk fallito non lascia un estratto parziale che verrebbe poi saltato:
 	local tmp="${oo}.tmp.$$"
-	cmd="pdftk $(get_master_name) cat $newspec output $tmp"
-	echo $cmd 1>&2
-	if ! $cmd; then
+	local -a pages
+	read -r -a pages <<< "$newspec"
+	printf 'pdftk %s cat %s output %s\n' "$(get_master_name)" "$newspec" "$tmp" >&2
+	if ! pdftk "$(get_master_name)" cat "${pages[@]}" output "$tmp"; then
 	    rm -f "$tmp"
 	    abort 6 "aborted command pdftk"
 	fi
@@ -142,7 +147,7 @@ extract() {
     printf -v npad "%03d" "$N"
     
     let N+=1
-    local odir="$OUTROOT/${str2}"
+    local odir="${OUTROOT%/}/${str2}"
     [[ $PREFIXMODE == PREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" "${str2//\//-}-" "$ofile-$extra"
     [[ $PREFIXMODE == NOPREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" ""  "$ofile-$extra"
     # in modalità PREFIX il test precedente è falso: non deve diventare lo stato di uscita
@@ -151,6 +156,12 @@ extract() {
 
 DIR="$1"
 PREFIXMODE="$2"
+
+# I percorsi espliciti esistenti mantengono la precedenza; altrimenti il ramo
+# relativo viene cercato sotto la radice delle specifiche configurata.
+if [[ "$DIR" != /* && ! -d "$DIR" ]]; then
+    DIR="${SPECROOT%/}/$DIR"
+fi
 
 case "$PREFIXMODE" in
     PREFIX|NOPREFIX|BOTH)
@@ -170,4 +181,4 @@ which curl || abort 1 "curl command not available; install"
 which pdftk || abort 1 "curl command not available; install"
 echo "ok"
 
-source $DIR/exec.sh "$(dirname "$DIR")" || exit 3
+source "$DIR/exec.sh" "$(dirname "$DIR")" || exit 3

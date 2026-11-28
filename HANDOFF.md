@@ -1,6 +1,6 @@
 # Passaggio di consegne
 
-Aggiornato: 20 settembre 2026.
+Aggiornato: 28 novembre 2026.
 
 ## Richiesta e scelte concordate
 
@@ -239,25 +239,30 @@ Non tracciati e da lasciare stare: PDF originali, `examples/`, `*Messages*`,
 |---|---|
 | DF anni A, B, C | completi: 8 tempi ciascuno, stessi codici e nomi nei tre anni (A ha in più `OLM`) |
 | FETF Natale, Quaresima | completi (15 e 40 estratti) |
-| FETF Avvento | **manca**: 25 celebrazioni, fisiche 62-194 del PDF feriale |
-| FETF Pasqua | **manca**: 42 celebrazioni, fisiche 462-646 |
+| FETF Avvento | completo in `spec/`: 25 estratti, sezione fisica 62-194 |
+| FETF Pasqua | completo in `spec/`: 42 estratti, sezione fisica 462-646 |
+| FETO anno dispari | completo in `spec/`: 204 estratti in 34 settimane, fisiche 12-789 |
+| FETO anno pari | completo in `spec/`: 204 estratti in 34 settimane, fisiche 13-812 |
+| Santi | completo in `spec/`: 117 celebrazioni del Proprio e 204 letture dei Comuni |
 
 `verifica` su tutte le foglie: nessun ERRORE; solo 9 AVVISO attesi sui
 cumulativi `0624`/`0629`/`0815` di A, B, C.
 
-**Decisione aperta: nomi per FETF Avvento e Pasqua.** Non esiste un modello,
-quindi `proponi` assegna codici progressivi. In `spec/` convivono due stili:
-Natale progressivo (`01 Ottava_di_Natale_29_Dicembre`), Quaresima settimana+giorno
-(`11 I_Settimana_Lunedi`, `30 III_Settimana_Messa_ad_Libitum`). Proposta fatta
-all'utente, **in attesa di risposta**: stile Quaresima, cioè Avvento `11`-`16`,
-`21`-`26`, `31`-`36` e ferie `1217`-`1224`; Pasqua `11`-`16` (Ottava) e
-`21`-`76` (settimane II-VII); descrizioni tipo `I_Settimana_Lunedi`. Le domeniche
-non sono nel feriale. Procedura: `mkdir` della cartella, `proponi --stdout
---json`, poi scrittura con `--correggi FISICA=COD:DESCR` per ogni estratto,
-`verifica`, `run.sh <cartella> PREFIX`. Verificare l'ultima celebrazione di
-Avvento (24 dicembre, Messa del mattino) e i confini delle sezioni.
+**Nomi FETF Avvento e Pasqua (intervento successivo del 28 novembre).**
+Adottato lo stile della Quaresima per le due sezioni nuove: Avvento `11`-`16`,
+`21`-`26`, `31`-`35` e ferie `1217`-`1224`; Pasqua `11`-`16` per l'Ottava e
+`21`-`76` per le settimane II-VII. Descrizioni `I_Settimana_Lunedi`,
+`Ottava_di_Pasqua_Lunedi`, `Ferie_di_Avvento_17_Dicembre`; per il 24 dicembre
+`Ferie_di_Avvento_24_Dicembre_Messa_del_mattino`. Scelta proposta nella domanda
+asincrona e adottata come convenzione ragionevole in assenza di risposta;
+non è una conferma esplicita dell'utente. Nel volume non esiste un formulario
+separato per il sabato della III settimana di Avvento: non creare il codice 36.
 
-**`output/` locale** è allineato a `spec/`: 311 PDF DF + 55 FETF.
+**`output/` locale** contiene 256 PDF DF (incluso OLM) + 55 FETF, 311 totali.
+Il conteggio precedente di 311 come soli DF era errato. Le nuove specifiche
+Avvento/Pasqua sono verificate tramite estrazioni temporanee: i 67 nuovi PDF
+non sono stati generati in `output/` né pubblicati.
+
 **Sito `bzimage.it/lect/`** (gestito dall'utente con FileZilla): risulta da
 fare, salvo conferma dell'utente,
 1. cancellare i PDF elencati da `./elimina_pdf_obsoleti.sh --lista` (forme PREFIX
@@ -266,10 +271,223 @@ fare, salvo conferma dell'utente,
 
 **Albero assistito.** `assisted/rapporto.json` e le cartelle generate risalgono
 al 27 novembre, prima delle correzioni: rieseguire `python3 genera_spec.py
-confronta` (~10 min la prima volta per le foglie cambiate). Atteso: `attuale`
-e `assisted` coincidono per tutto DF; differenze solo nelle anteprime FETF
-Avvento/Pasqua.
+confronta` (~10 min la prima volta per le foglie cambiate). Dopo il completamento
+FETF, verificare anche le differenze di nome fra le
+nuove specifiche Avvento/Pasqua e le precedenti anteprime progressive assistite.
+Non aggiornare a mano le cartelle generate di `assisted/`.
 
 **Ancora aperti nel registro (`ERRORS_FOUND.md`)**, non richiesti finora:
 punti 8-10 (etichette negli esempi WhatsApp), 13-15 (`run.sh`, `run_all.sh`),
 16-18 (commenti, README storico, `wav2mp3.sh`).
+
+## Intervento del 28 novembre 2026: completamento FETF in spec/
+
+Controllato il PDF locale `28fa7ce7bc1e72670a3bf7edaebb36da.pdf` (658 pagine):
+le 122 celebrazioni dell'indice alle fisiche 649-652 corrispondono, nello stesso
+ordine e con gli stessi inizi stampati, alle proposte dell'assistente.
+Prima dell'intervento erano presenti soltanto Natale (15) e Quaresima (40).
+Aggiunti `TEMPO_DI_AVVENTO` (25) e `TEMPO_DI_PASQUA` (42), ciascuno con
+`exec.sh` e marcatore vuoto `final`, mediante `proponi --json --correggi`.
+Nessuna modifica alle specifiche esistenti o ai nomi gia pubblici.
+
+Verifiche concluse:
+
+- `genera_spec.py verifica` sui quattro tempi: 122 OK, nessun avviso o errore;
+  estrazioni in cartelle temporanee, con conservazione sotto `/tmp/fetf-audit/`.
+- Confronto del testo di ogni pagina con le pagine fisiche previste del volume:
+  122 estratti, 512 pagine identiche (per Natale usati anche i PDF locali).
+- Controllo visivo dell'indice, del 24 dicembre (inizio e conclusione), della
+  continuita delle pagine attraverso una figura omessa in Avvento e dell'ultima
+  pagina del sabato della VII settimana di Pasqua.
+- `bash -n` sui due nuovi `exec.sh`; 80 test offline superati;
+  `git diff --check` senza errori.
+
+Il volume omette il sabato della III settimana di Avvento; le avvertenze alla
+fisica 145 non sono una celebrazione da estrarre. Il 24 dicembre e la Messa del
+mattino (stampate 164-167, fisiche 190-193). Figure e bianche sono omesse.
+I nuovi PDF restano soltanto temporanei: per produrli in `output/` eseguire,
+quando richiesto, `bash run.sh spec/FERIALE_TEMPI_FORTI/TEMPO_DI_AVVENTO PREFIX`
+e l'analogo comando per `TEMPO_DI_PASQUA`. Nessun commit, push o caricamento.
+
+## Intervento del 28 novembre 2026: Feriale Tempo Ordinario anno dispari
+
+Su richiesta di proseguire con un altro volume disponibile, verificati i PDF
+locali: sono copie dei quattro volumi gia coperti. Scaricato quindi il nuovo
+[PDF ufficiale CEI](https://liturgico.chiesacattolica.it/wp-content/uploads/sites/8/2019/01/21/Lezionario-Feriale-Tempo-Ordinario-Anno-Dispari-light.pdf)
+dalla pagina del Feriale Tempo Ordinario anno dispari. Copia locale non
+versionata `a01a8ac1bef0278a63ddbef6d927b47c.pdf`: MD5 verificato, 800 pagine.
+
+Nuovo ramo `spec/FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_01`-`34`:
+36 script (due genitori e 34 foglie), 34 marcatori vuoti `final`, sei estratti
+per settimana. Gerarchia breve `FETO/D/01`-`34`, codici `1`-`6`, descrizioni
+`Lunedi`, `Martedi`, `Mercoledi`, `Giovedi`, `Venerdi`, `Sabato`.
+Esempio: `FETO/D/03/FETO-D-03-4-Giovedi.pdf`. URL e checksum sono nel genitore
+`ANNO_DISPARI/exec.sh`; il livello `FERIALE_TEMPO_ORDINARIO` imposta solo FETO.
+Le nuove convenzioni sono documentate in `AGENTS.md`.
+
+Le specifiche sono prodotte dal nucleo CLI di `proponi`, con cache condivisa
+del PDF, intervalli fisici per settimana e correzioni esplicite di tutti i nomi.
+Aggiunti i 34 intervalli e gli SHORT in `assisted/decisioni.json`:
+rigenerazione con modello verificata per tutte le settimane, stessi codici e
+descrizioni. Non modificati `spec_helper/` o le cartelle generate di assisted/.
+
+Il volume contiene 204 celebrazioni: 201 inizi corrispondono all'indice, tre
+refusi dell'indice sono confermati sulle pagine originali e documentati in
+`ERRORS_FOUND.md`, punto 21. Le 12 figure hanno un'intestazione «Pagina 1»:
+il parser le classifica `BIANCA`, ma le omette correttamente; i commenti delle
+nuove specifiche precisano che sono figure. Controllate visivamente tutte.
+
+Verifiche: `verifica` su tutte le 34 foglie, 204 OK senza avvisi o errori;
+confronto delle 766 pagine estratte con quelle previste dell'originale;
+controlli visivi delle pagine di confine, dei refusi dell'indice e degli
+estratti iniziale/finale; `bash -n` su tutti i 36 script, 80 test offline OK,
+`git diff --check` pulito. Rapporti ed estratti in `/tmp/feto-dispari/`.
+
+`output/` e sito restano invariati: i 204 nuovi PDF sono solo temporanei.
+`run.sh` esegue una sola settimana; per produrre l'intero nuovo volume in
+`output/`, quando richiesto, invocarlo su ciascuna delle 34 foglie (oppure
+`run_all.sh` per tutte le foglie del progetto). Non sono stati eseguiti commit
+o push; nessun PDF va aggiunto a Git.
+
+## Intervento del 28 novembre 2026: Feriale Tempo Ordinario anno pari
+
+Scaricato il
+[PDF ufficiale CEI](https://liturgico.chiesacattolica.it/wp-content/uploads/sites/8/2017/12/22/LEZIONARIO-FERIALE-TEMPO-ORDINARIO-ANNO-PARI.pdf)
+dalla [pagina del volume](https://liturgico.chiesacattolica.it/lezionario-tempo-ordinario-anno-pari/).
+Copia locale non versionata `818fc8589b2dae6a2ed68181dda3ca36.pdf`, MD5
+verificato, 824 pagine fisiche. Le letture occupano le fisiche 13-812,
+stampate 11-798, con 12 figure intercalate escluse dagli estratti.
+
+Nuovo ramo `spec/FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_01`-`34`:
+35 nuovi script (un genitore e 34 foglie), 34 marcatori vuoti `final`,
+204 estratti. Gerarchia breve `FETO/P/01`-`34`, codici `1`-`6` e descrizioni
+identici all'anno dispari, usato come modello esplicito per tutte le settimane.
+Esempio: `FETO/P/02/FETO-P-02-2-Martedi.pdf`. Il genitore `ANNO_PARI/exec.sh`
+fissa URL, MD5 e `SHORT=P`. Aggiunti intervalli e SHORT delle 34 nuove foglie
+in `assisted/decisioni.json`; rigenerazione con gli stessi nomi verificata.
+
+Tutte le 204 voci dell'indice corrispondono agli inizi effettivi del volume:
+non rilevati refusi di paginazione come nell'anno dispari. Le figure alle
+fisiche 43, 128, 169, 232, 306, 451, 568, 645, 650, 689, 776, 781 sono state
+controllate visivamente: anche qui hanno l'intestazione «Pagina 1» e vengono
+classificate `BIANCA`. I commenti delle specifiche precisano che sono figure;
+i DELTA seguono la numerazione reale delle letture. Nessuna modifica al parser.
+
+Verifiche concluse: `verifica` su tutte le 34 foglie, 204 OK senza avvisi o
+errori; confronto delle 788 pagine estratte con quelle previste dell'originale,
+testo identico pagina per pagina, senza omissioni o duplicati; controlli
+visivi dell'indice, di tutte le figure, della continuita attraverso una figura
+omessa e degli estratti iniziale/finale; `bash -n` sui 35 nuovi script;
+80 test offline OK; struttura delle 34 foglie e corrispondenza dei nomi con
+l'anno dispari; `git diff --check` pulito. Rapporti ed estratti temporanei in
+`/tmp/feto-pari/`.
+
+`output/` e sito restano invariati; nessun commit o push. Per generare i PDF
+definitivi, quando richiesto, invocare `run.sh` su ciascuna delle 34 foglie
+del nuovo ramo. Il confronto completo dell'albero `assisted/` resta separato;
+le decisioni necessarie alla rigenerazione delle settimane sono gia presenti.
+
+## Intervento del 28 novembre 2026: directory configurabili degli estrattori
+
+Su richiesta, aggiunta `EXTRACT_SPECROOT` (default `spec`) a `run_all.sh` e
+`run.sh`; mantenuta la variabile gia esistente `EXTRACT_OUTROOT` (default
+`output`). Variabili assenti o vuote usano i default. Percorsi relativi alla
+directory del progetto; entrambe le entrypoint possono essere lanciate da
+altrove. `run_all.sh` cerca i marcatori `final` nella radice configurata;
+`run.sh` conserva i percorsi espliciti esistenti e cerca sotto la radice di
+input gli argomenti relativi che non indicano directory esistenti nel progetto.
+
+`run_all.sh` passa i percorsi senza spezzarli sugli spazi, valida la modalita e
+segnala l'insuccesso se fallisce una foglia, proseguendo con le altre. Resta
+aperto il punto 14 del registro: la ricerca di `final` non pota la visita.
+In `run.sh` rimossi gli slash finali della radice di output e passati gli
+argomenti a pdftk come array, per supportare destinazioni con spazi conservando
+gli intervalli disgiunti e la scrittura atomica.
+
+Documentazione ed esempi di export nel README, sezione «Directory di input e
+output»; aggiornate le convenzioni in AGENTS.md. Le variabili riguardano gli
+estrattori Bash: l'assistente Python resta su `spec/` e i PDF originali restano
+nella directory del progetto. Una destinazione personalizzata non viene
+automaticamente ignorata da Git.
+
+Verifiche: `bash -n run.sh run_all.sh`; 88 test offline OK, inclusi 8 nuovi
+test sui percorsi (default e valori vuoti, radici relative/assolute, lancio da
+altrove, precedenza del percorso esplicito, BOTH, output con spazi e slash
+finale, input assente e propagazione degli errori). Verifica reale su FETO/P/02
+con input esplicito e `EXTRACT_SPECROOT` inesistente: 6 PDF OK sotto
+`/tmp/verifica percorsi estrattori`, senza toccare `output/`. Nessun commit,
+push o pubblicazione; `git diff --check` pulito.
+
+## Intervento del 28 novembre 2026: Lezionario per le celebrazioni dei Santi
+
+Scaricato il PDF ufficiale CEI
+`https://liturgico.chiesacattolica.it/wp-content/uploads/sites/8/2019/07/11/Lezionario-per-le-celebrazioni-dei-santi-OTTIMIZZATO.pdf`:
+1132 pagine, MD5 `1efbb12fbc96c54645cc707468db6b9c`. Copia locale con nome
+MD5 non versionata. Il PDF originale e tutti gli estratti restano fuori da Git.
+
+Nuovo ramo `spec/CELEBRAZIONI_DEI_SANTI`: 22 script (tre genitori e 19 foglie)
+e 19 marcatori vuoti `final`. Dodici foglie mensili sotto `PROPRIO` (`PRO`),
+117 estratti; sette foglie sotto `COMUNI` (`COM`), 204 letture numerate:
+Dedicazione (`DED`, nell'anniversario), B. V. Maria (`BVM`), Martiri (`MAR`),
+Pastori (`PAS`), Dottori (`DOT`), Vergini (`VER`), Santi e Sante (`SS`).
+
+Nomi concordati: nel Proprio il solo giorno (`02`), con `24a`/`24b` per
+vigilia/giorno e nome della celebrazione; nei Comuni `PLFTP-01`, `PLNTP-01`,
+`SEC-01`, `VAN-01`, conservando i numeri originali, salmi e canti associati e
+le forme alternative della stessa lettura. Nessun riferimento alle pericopi
+nei nomi. La firma di `extract` non cambia: famiglia e numero sono i due
+ultimi argomenti (es. `extract 765-767 PLFTP 01`). PREFIX e NOPREFIX usano
+quindi esattamente i nomi concordati.
+
+Due eccezioni verificate sul volume: il Cuore Immacolato di Maria, mobile,
+resta in maggio con codice `CI`; il 2 novembre resta un solo PDF con i tre
+schemi, perche la fisica 593 contiene la fine del primo e l'inizio del secondo.
+Non si tagliano le pagine e non si tronca il Vangelo. Le 82 pagine di soli
+rimandi ai Comuni sono annotate integralmente nei commenti degli `exec.sh`,
+senza generare PDF di avvertenze. Le 28 figure, tutte controllate visivamente,
+hanno intestazione «Pagina 1» e sono classificate `BIANCA`; vengono omesse.
+
+Nuovo adapter `spec_helper/saints.py`, isolato dalle euristiche DF/Feriali e
+vincolato al checksum del volume: date anche minuscole, nomi con congiunzioni
+minuscole e segni diacritici separati, letture numerate con rubriche «per i
+missionari», ecc. `proponi` e `confronta` lo usano automaticamente. Generazione
+deterministica con le convenzioni concordate: niente comandi interattivi di
+correzione per queste foglie. In `verify.py`, profili per le singole letture
+dei Comuni, con controllo di numero, etichetta, salmo/canto e conclusione;
+il Proprio riconosce gli inizi con data. Invariati i controlli per gli altri PDF.
+Gli intervalli e gli SHORT delle 19 foglie sono in `assisted/decisioni.json`:
+rigenerazione con comandi identici a `spec/` verificata per tutte le foglie.
+
+Verifiche Santi concluse: 321 PDF OK, senza avvisi o errori; 872 pagine estratte
+identiche nel testo alle pagine fisiche previste dell'originale; copertura di
+tutte le pagine di letture senza omissioni o duplicati. Controllati visivamente
+figure, indice, confini e campioni di Proprio e delle quattro serie dei Comuni.
+`bash -n` sui 22 script, 98 test offline OK (10 nuovi test dell'adapter),
+`git diff --check` pulito. Una rinomina di funzione durante le prime verifiche
+ha interrotto tre processi: controlli rieseguiti con codice aggiornato, tutti OK.
+Regressione conclusa sui PDF e sulle proposte delle 96 foglie preesistenti:
+785 estratti corrispondenti pagina per pagina, nessun errore; soltanto i 9
+avvisi attesi sui cumulativi DF. Riutilizzati gli estratti temporanei delle
+settimane FETO e delle sezioni FETF gia verificati con queste specifiche;
+gli altri estratti sono stati prodotti in nuove directory temporanee.
+
+Rapporti, estratti e anteprime in `/tmp/santi/`; `output/` e sito invariati.
+Nessun commit, push o pubblicazione. I PDF definitivi andranno generati, quando
+richiesto, invocando `run.sh` sulle 19 foglie. Il confronto completo dei tre
+alberi assisted resta separato; la rigenerazione delle nuove foglie e verificata.
+
+### PDF originali conservati nel progetto
+
+Su indicazione dell'utente, spostati da `/tmp/` nella directory del progetto,
+con il basename originale delle fonti CEI:
+
+- `Lezionario-per-le-celebrazioni-dei-santi-OTTIMIZZATO.pdf`;
+- `Lezionario-Feriale-Tempo-Ordinario-Anno-Dispari-light.pdf`;
+- `LEZIONARIO-FERIALE-TEMPO-ORDINARIO-ANNO-PARI.pdf`.
+
+Checksum verificati prima e dopo lo spostamento; conservate le copie con
+nome MD5 usate dagli estrattori. Gli altri quattro originali erano gia nella
+directory del progetto e hanno checksum coerenti con le specifiche.
+Tutti questi PDF restano locali, da non aggiungere ai commit. Le vecchie
+posizioni dei tre originali sotto `/tmp/` non sono piu disponibili; rapporti,
+estratti e anteprime temporanee restano nelle rispettive cartelle di verifica.

@@ -30,6 +30,13 @@ Una destinazione personalizzata dei messaggi non è automaticamente esclusa.
 - `run.sh <directory-in-spec> PREFIX|NOPREFIX|BOTH` si posiziona nella propria
   directory ed esegue tramite `source` un solo `exec.sh`, passando la directory
   del genitore come primo argomento. Non visita da solo le directory figlie.
+- Gli estrattori Bash leggono `EXTRACT_SPECROOT` (default `spec`) e
+  `EXTRACT_OUTROOT` (default `output`); variabili assenti o vuote usano i default.
+  I percorsi relativi sono riferiti al progetto, anche per `run_all.sh` lanciato
+  da altrove. `run_all.sh` cerca le foglie nella radice di input configurata;
+  `run.sh` privilegia un percorso esplicito esistente, altrimenti cerca un
+  argomento relativo sotto `EXTRACT_SPECROOT`. L'assistente Python resta
+  ancorato a `spec/`; i PDF originali restano nella directory del progetto.
 - Ogni `exec.sh` include prima il genitore con
   `source $1/exec.sh $(dirname $1)`, fino a `spec/exec.sh`, che non include altro.
   Gli script condividono funzioni e variabili: non sono programmi indipendenti.
@@ -42,8 +49,25 @@ Una destinazione personalizzata dei messaggi non è automaticamente esclusa.
   `DF` significa Domenicale e Festivo; `FETF` significa Feriale Tempi Forti.
   In DF il secondo livello è A/B/C e il terzo è il tempo; in FETF il tempo è
   già al secondo livello. Non assumere profondità identica in tutti i rami.
+- `FETO` significa Feriale Tempo Ordinario: `ANNO_DISPARI` usa `D` e
+  `ANNO_PARI` usa `P` al secondo livello; `SETTIMANA_01`-`SETTIMANA_34`
+  usano `01`-`34` al terzo. Ogni
+  settimana è una foglia con `final`, codici `1`-`6` e descrizioni `Lunedi`,
+  `Martedi`, ecc. Esempio: `FETO/D/03/FETO-D-03-4-Giovedi.pdf`.
 - Tempi: `AVV`, `NAT`, `TQ`, `TRI`, `TP`, `TO`, `SDSTO`, `DPDS`.
   `TRI` è il Triduo pasquale, **non** la Trinità, che è `SDSTO/1`.
+- Il lezionario `CELEBRAZIONI_DEI_SANTI` usa `SANTI`. Sotto `PROPRIO` (`PRO`)
+  sono foglie i dodici mesi (`01`-`12`); il codice è il solo giorno, con
+  suffissi `a`/`b` per vigilia/giorno. `CI` è il Cuore Immacolato, mobile,
+  conservato in maggio nella posizione del volume. Il 2 novembre è un unico
+  estratto con i tre schemi: la fisica 593 è condivisa dal primo e dal secondo.
+  Le pagine con soli rimandi sono riportate come commenti, senza PDF.
+- Sotto `SANTI/COM` sono foglie Dedicazione della Chiesa (`DED`), Beata Vergine
+  Maria (`BVM`), Martiri (`MAR`), Pastori (`PAS`), Dottori (`DOT`), Vergini
+  (`VER`), Santi e Sante (`SS`). Nomi finali `PLFTP-01`, `PLNTP-01`, `SEC-01`,
+  `VAN-01`, con il numero originale del volume; nessun riferimento biblico
+  nel nome. Salmo e canto restano con la lettura. La firma Bash resta uguale:
+  `extract <pagine> PLFTP 01` produce `PLFTP-01.pdf` (più eventuale PREFIX).
 - I livelli superiori impostano `MASTER_PDF_URL`, `MASTER_PDF_MD5` e chiamano
   `download_master_pdf`. La copia di lavoro è `<MD5>.pdf`; il checksum vincola
   le specifiche a un PDF preciso. Nell'anno A il livello superiore estrae anche
@@ -89,15 +113,38 @@ audio con ffmpeg/id3 e può eliminare MP3 di destinazione. Non serve al generato
 - `DELTA` è emesso come `DELTA=$((fisica-stampata))` sulla prima pagina di
   ogni estratto quando cambia; dopo una figura interna gli intervalli restano
   nello stesso DELTA e il commento riporta le pagine stampate/fisiche reali.
-- Euristiche verificate sui quattro PDF attuali (DF A/B/C, Feriale): inizio =
+- Euristiche verificate sui quattro PDF iniziali (DF A/B/C, Feriale): inizio =
   pagina con piede numerato e almeno due righe maiuscole prima di un'etichetta
   di lettura; pagina di avvertenze = «celebrazione» senza alcuna etichetta di
   lettura, non estratta. Rigenerando le cartelle esistenti, 197 estratti su 216
   coincidono pagina per pagina; le differenze sono cumulativi voluti o errori
   reali delle specifiche (registro, punto 19). Un nuovo PDF con layout diverso
   richiede di ricontrollare queste euristiche con `analizza`.
+- Verificato anche il Feriale Tempo Ordinario anno dispari, PDF MD5
+  `a01a8ac1bef0278a63ddbef6d927b47c`: 204 celebrazioni in 34 settimane.
+  Le 12 figure hanno solo l'intestazione «Pagina 1», senza piede: il parser le
+  classifica `BIANCA` e le omette correttamente. Gli avvisi di sfasatura dopo
+  queste figure sono spiegati dall'intestazione; non correggere le pagine
+  delle letture per farle coincidere con quella numerazione. L'indice ha tre
+  refusi confermati (vedere `ERRORS_FOUND.md`, punto 21).
+- Feriale Tempo Ordinario anno pari: PDF MD5
+  `818fc8589b2dae6a2ed68181dda3ca36`, 204 celebrazioni in 34 settimane;
+  tutti gli inizi coincidono con l'indice. Anche questo volume contiene 12
+  figure con intestazione «Pagina 1», classificate `BIANCA` e omesse
+  correttamente. Le pagine fisiche delle figure sono 43, 128, 169, 232, 306,
+  451, 568, 645, 650, 689, 776, 781; sono state tutte controllate visivamente.
 - I nomi proposti vanno confermati: provengono dal modello dell'altro anno,
   da `lectionary.py` o dal titolo. `genera_wa.py` trova i PDF per codice.
+- `spec_helper/saints.py` è l'adapter del PDF Santi MD5
+  `1efbb12fbc96c54645cc707468db6b9c` (1132 pagine). `proponi` e `confronta`
+  lo selezionano automaticamente per le sue foglie: riconosce date e nomi
+  misti nel Proprio e le letture numerate, anche «per i missionari», nei Comuni.
+  Nomi e segmentazione derivano dalle convenzioni concordate e dal volume;
+  questo adapter non accetta `--correggi/--salta/--unisci/--cumulativo`.
+  Gli intervalli e gli SHORT delle foglie restano in `assisted/decisioni.json`.
+  Le 28 figure hanno l'intestazione «Pagina 1» e sono classificate `BIANCA`.
+  `verifica` riconosce i nomi dei Comuni e controlla la singola lettura con
+  salmo/canto, numero e conclusione: non richiede una Messa completa.
 - `confronta` crea `assisted/` (vedere README): `assisted/decisioni.json` è
   l'unica parte versionata e l'unica fonte delle scelte manuali dell'albero
   assistito; `assisted/spec`, `assisted/output`, `assisted/attuale` e

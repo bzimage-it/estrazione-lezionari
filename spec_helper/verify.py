@@ -7,6 +7,7 @@ prima pagina, presenza delle letture fino al Vangelo e chiusura con
 """
 
 import os
+import re
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -24,7 +25,8 @@ class Finding:
     message: str
 
 
-def check_pages(pages: list[Page]) -> tuple[list[Finding], tuple[str, ...]]:
+def check_pages(pages: list[Page], profile: str | None = None,
+                number: int | None = None) -> tuple[list[Finding], tuple[str, ...]]:
     findings: list[Finding] = []
     labels: list[str] = []
     if not pages:
@@ -50,9 +52,34 @@ def check_pages(pages: list[Page]) -> tuple[list[Finding], tuple[str, ...]]:
                 "(pagine bianche omesse o pagine mancanti?)",
             ))
     first = pages[0]
-    if not first.is_start:
+    from . import saints
+    if profile in saints.FAMILIES:
+        expected = ("CANTO AL VANGELO" if profile == "VAN" else
+                    "SECONDA LETTURA" if profile == "SEC" else "PRIMA LETTURA")
+        starts = [saints.reading_start(page) for page in pages if saints.reading_start(page)]
+        if not starts or saints.reading_start(first) != (number, expected):
+            findings.append(Finding(ERROR, "inizio o numero della lettura non corrispondente al nome del file"))
+        if len(starts) != 1:
+            findings.append(Finding(ERROR, "l'estratto deve contenere una sola lettura numerata"))
+        if profile == "VAN":
+            # Il canto numerato è già verificato da reading_start; il parser
+            # generico delle etichette non rimuove il numero dai canti.
+            if "VANGELO" not in labels:
+                findings.append(Finding(ERROR, "Vangelo o canto associato mancante"))
+            if not gospel_completed(pages):
+                findings.append(Finding(ERROR, "Vangelo non concluso da «Parola del Signore»"))
+        else:
+            if expected not in labels or not any("Parola di Dio" in line for p in pages for line in p.body):
+                findings.append(Finding(ERROR, "lettura mancante o non conclusa da «Parola di Dio»"))
+            if profile.startswith("PL") and "SALMO RESPONSORIALE" not in labels:
+                findings.append(Finding(ERROR, "salmo associato alla prima lettura mancante"))
+            if "VANGELO" in labels:
+                findings.append(Finding(ERROR, "Vangelo incluso in un estratto di lettura"))
+        return findings, tuple(labels)
+    is_start = saints.proprio_start if profile == "proprio" else lambda p: p.is_start
+    if not is_start(first):
         findings.append(Finding(ERROR, f"la prima pagina non è l'inizio di una celebrazione: «{first.describe()[:60]}»"))
-    starts = [page for page in pages if page.is_start]
+    starts = [page for page in pages if is_start(page)]
     if len(starts) > 1:
         titles = "; ".join(f"p.{p.phys} {p.describe()}" for p in starts[1:])
         findings.append(Finding(WARNING, f"contiene l'inizio di altre celebrazioni (cumulativo?): {titles}"))
@@ -90,7 +117,12 @@ def summarize_labels(labels: tuple[str, ...]) -> str:
 
 def verify_pdf(pdf: Path) -> tuple[list[Finding], tuple[str, ...], list[Page]]:
     pages = read_pdf(pdf)
-    findings, labels = check_pages(pages)
+    match = re.fullmatch(r"(?:SANTI-COM-[A-Z]+-)?(PLFTP|PLNTP|SEC|VAN)-(\d+)", pdf.stem)
+    profile, number = (match[1], int(match[2])) if match else (None, None)
+    if not match and (pdf.stem.startswith("SANTI-PRO-") or
+                      ("SANTI" in pdf.parts and "PRO" in pdf.parts)):
+        profile = "proprio"
+    findings, labels = check_pages(pages, profile, number)
     return findings, labels, pages
 
 

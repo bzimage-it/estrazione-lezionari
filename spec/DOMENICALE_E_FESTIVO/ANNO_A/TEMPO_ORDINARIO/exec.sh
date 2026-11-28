@@ -32,7 +32,7 @@ extract 391-396 16 XVI
 extract 397-401 17 XVII
 extract 402-404 406 18 XVIII
 DELTA=$((434-406))
-extract 406-409 19 IX
+extract 406-409 19 XIX
 extract 410-413 20 XX
 extract 414-417 21 XXI
 extract 418-421 22 XXII
@@ -44,7 +44,7 @@ extract 442-447 27 XXVII
 extract 448-453 28 XXVIII
 extract 454-457 29 XXIX
 extract 458-460 462 30 XXX
-DELTA+=1
+let DELTA+=1
 extract 462-465 31 XXXI
 extract 466-470 32 XXXII
 extract 471-476 33 XXXIII

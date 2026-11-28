@@ -84,6 +84,10 @@ Le forme `let DELTA+=1` usate altrove eseguono invece l'aritmetica.
 
 ### 5. Anno B: inizializzazione non conforme alla catena di source
 
+**Risolto (27 novembre 2026):** `ANNO_B/exec.sh` ora include il genitore e
+imposta `THISLEVEL=2`. Inoltre `run.sh` interrompe l'esecuzione se un `LEVELn`
+manca, invece di produrre file spuri come `output//-01-I.pdf`.
+
 File: `spec/DOMENICALE_E_FESTIVO/ANNO_B/exec.sh`.
 Il blocco iniziale omette inclusione del genitore e `THISLEVEL=2`. La directory
 non ha ancora foglie, ma il problema va risolto prima di aggiungerle. Sostituire:
@@ -108,6 +112,9 @@ URL, checksum e chiamata di download rimangono quelli esistenti.
 
 ### 6. Anno A, II domenica di Pasqua: intervallo apparentemente copiato dall'anno C
 
+**Confermato (27 novembre 2026)** con `genera_spec.py`: vedere il punto 19, che
+riporta le righe corrette.
+
 File: `spec/DOMENICALE_E_FESTIVO/ANNO_A/TEMPO_DI_PASQUA/exec.sh`.
 Riga da verificare:
 
@@ -122,6 +129,9 @@ paginazione del PDF originale**: non è proposta una riga sostitutiva inventata.
 Controllare anche il riallineamento di DELTA fra la II e la III domenica.
 
 ### 7. Feriale Quaresima: DELTA negativo alla III settimana
+
+**Confermato (27 novembre 2026)** con `genera_spec.py`: vedere il punto 19, che
+riporta le righe corrette.
 
 File: `spec/FERIALE_TEMPI_FORTI/TEMPO_DI_QUARESIMA/exec.sh`.
 Riga da verificare:
@@ -194,6 +204,9 @@ Nel formato romano dell'esempio la correzione equivalente sarebbe `XI`, non
 
 ### 11. run.sh: stato di uscita errato in modalità PREFIX
 
+**Risolto (27 novembre 2026):** `extract` termina con `return 0`, come proposto
+sotto; serviva anche a `genera_spec.py verifica`.
+
 `extract` termina con:
 
 ```bash
@@ -214,6 +227,8 @@ Inserirle prima della parentesi graffa finale di `extract`. Gli errori effettivi
 di pdftk continuano a passare da `abort`.
 
 ### 12. run.sh: abort invocato senza codice numerico
+
+**Risolto (27 novembre 2026):** ora `pdftk_cmd` usa `abort 6`.
 
 Dentro `pdftk_cmd`, sostituire:
 
@@ -330,6 +345,92 @@ printf 'Uso: %s <DIR> <DESCRIPTION>\n' "$0" >&2
 
 `sintax:` viene cercato come eseguibile anziché stampare l'uso. Lo script audio
 non è coinvolto nell'estrazione o nella generazione WhatsApp.
+
+## Paginazioni errate rilevate da genera_spec.py (27 novembre 2026)
+
+### 19. Estratti con figure, pagine di sezione o intervalli sfalsati
+
+Rilevati in due modi indipendenti. `genera_spec.py verifica` esegue `run.sh` in una
+cartella temporanea e controlla i PDF prodotti. `genera_spec.py proponi --stdout`
+ricostruisce le pagine dal PDF originale e le confronta con quelle delle
+specifiche. Tutte le altre 197 estrazioni esistenti coincidono pagina per pagina.
+Le righe proposte vanno sostituite alla riga `extract` indicata, insieme al
+`DELTA` che le precede. Poiché altre righe dipendono dal `DELTA` corrente,
+dopo la correzione eseguire `python3 genera_spec.py verifica <cartella>` e
+rigenerare in `output/` solo i PDF interessati, cancellandoli prima, perché
+`run.sh` salta quelli esistenti.
+
+| Cartella | Codice | Problema | Pagine fisiche attuali → corrette |
+|---|---|---|---|
+| DF/ANNO_A/TEMPO_DI_NATALE | 06 | include la pagina di sezione «TEMPO DI QUARESIMA» | 134-135 137-139 → 134-135 137-138 |
+| DF/ANNO_A/TEMPO_DI_PASQUA | 2 | pagine del Giovedì Santo (punto 6) | 212-215 218 → 270-271 273-275 |
+| DF/ANNO_A/TEMPO_DI_PASQUA | 3 | sfalsato: parte dalla II, include una figura | 271-272 274-276 → 276 278-282 |
+| DF/ANNO_A/TEMPO_DI_PASQUA | 7 | inizia con una figura, manca l'ultima pagina | 304-307 → 305-308 |
+| DF/ANNO_A/TEMPO_DI_PASQUA | 9 | include una figura | 321-327 → 321 323-327 |
+| DF/ANNO_C/TRIDUO_PASQUALE | 1 | DELTA calcolato sulla pagina di sezione: sezione, bianca e 2 figure | 155-156 159-161 → 157-158 161-163 |
+| FETF/TEMPO_DI_QUARESIMA | 30-36 | DELTA negativo (punto 7): pagine delle ferie di gennaio | 236-269 → 336-369 |
+| FETF/TEMPO_DI_QUARESIMA | 46 | include una figura | 400 402-405 → 400 403-405 |
+
+Righe proposte da `genera_spec.py`, nel sistema di `DELTA` di ciascuna riga:
+
+```bash
+# DF/ANNO_A/TEMPO_DI_NATALE
+DELTA=$((134-127))
+extract 127-128 130-131 06 Battesimo_del_Signore
+
+# DF/ANNO_A/TEMPO_DI_PASQUA
+DELTA=$((270-251))
+extract 251-252 254-256 2 II
+DELTA=$((276-256))
+extract 256 258-262 3 III
+DELTA=$((305-281))
+extract 281-284 7 VII
+DELTA=$((310-285))
+extract 296 298-302 9 Domenica_di_Pentecoste
+
+# DF/ANNO_C/TRIDUO_PASQUALE
+DELTA=$((157-135))
+extract 135-136 139-141 1 Giovedi_Santo_Vespertina_Cena_del_Signore
+
+# FETF/TEMPO_DI_QUARESIMA
+DELTA=$((332-298))
+extract 302-306 30 III_Settimana_Messa_ad_Libitum
+extract 307-308 311-313 31 III_Settimana_Lunedi
+DELTA=$((348-312))
+extract 312-316 32 III_Settimana_Martedi
+extract 317-319 33 III_Settimana_Mercoledi
+extract 320-322 34 III_Settimana_Giovedi
+extract 323-324 327-329 35 III_Settimana_Venerdi
+DELTA=$((366-328))
+extract 328-331 36 III_Settimana_Sabato
+DELTA=$((386-346))
+extract 360 363-365 46 IV_Settimana_Sabato
+```
+
+Gli avvisi «contiene l'inizio di altre celebrazioni» sui cumulativi `0624`,
+`0629` e `0815` di `DAL_PROPRIO_DEI_SANTI` sono attesi: quei PDF uniscono di
+proposito vigilia e giorno.
+
+### 20. Rilevati da genera_spec.py confronta (27 novembre 2026)
+
+Oltre agli estratti del punto 19, il confronto fra `output/`, l'attuale `spec/`
+e l'albero `assisted/` rileva:
+
+- `output/DF/B/AVV/DF-B-AVV-01-I.pdf` è **obsoleto**: 6 pagine (stampate 11-16)
+  contro le 5 che l'attuale specifica produce (11-15). È stato generato prima
+  della correzione di `ANNO_B` e `run.sh` lo salta perché esiste già. Cancellarlo
+  e rieseguire `bash run.sh spec/DOMENICALE_E_FESTIVO/ANNO_B/TEMPO_DI_AVVENTO PREFIX`.
+- `output/DF/A/TO/DF-A-TO-19-IX.pdf` non è più prodotto dall'attuale `spec/`
+  (punto 1, ora corretto in `19 XIX`). Va rimosso dalla pubblicazione, tenendo
+  conto dei link già distribuiti.
+- `DF-C-TO-32-XXXI.pdf` ha lo stesso contenuto della XXXII domenica: conferma il
+  punto 2.
+- **Incoerenza da decidere** in `DAL_PROPRIO_DEI_SANTI`. Nell'anno A `0624`
+  contiene solo la Messa del giorno (stampate 496-500, come `0624b`), mentre `0629`
+  e `0815` dell'anno A e tutti e tre i cumulativi dell'anno C uniscono vigilia e
+  giorno. `assisted/decisioni.json` li tratta tutti come cumulativi; l'anno A
+  richiederebbe `extract 491-500 0624 24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA`
+  con il `DELTA` di quella riga.
 
 ## Risolto durante questa attività
 

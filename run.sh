@@ -18,7 +18,8 @@ PEGASO_SCRIPT_FILE=$(basename "$PEGASO_SOURCE")
 
 cd "$PEGASO_SCRIPT_DIR"
 
-OUTROOT=output
+# EXTRACT_OUTROOT permette di estrarre altrove (es. verifiche in cartelle temporanee)
+OUTROOT="${EXTRACT_OUTROOT:-output}"
 
 set -u
 abort() {
@@ -74,13 +75,26 @@ pdftk_cmd() {
     prefix=$(echo "$2" | sed -r 's/-{2,}/-/g')
     
     local oo="${odir}/${prefix}${ofile}.pdf"
-    mkdir -p $odir
+    # rete di sicurezza: il file deve stare sotto $OUTROOT/<livelli>/ e il
+    # basename non deve iniziare con '-' (sintomo di livelli vuoti):
+    [[ "$odir" == "$OUTROOT"/?* && "$odir" != *//* ]] \
+	|| abort 5 "directory di output non valida: '$odir'"
+    [[ "${prefix}${ofile}" != -* ]] \
+	|| abort 5 "nome di output non valido: '${prefix}${ofile}.pdf'"
+    mkdir -p "$odir" || abort 5 "impossibile creare $odir"
     if [ -f "$oo" ]; then
 	echo "exists, skipped: $oo"
     else
-	cmd="pdftk $(get_master_name) cat $newspec output $oo"
+	# scrive su un file temporaneo e rinomina solo a successo, così un
+	# pdftk fallito non lascia un estratto parziale che verrebbe poi saltato:
+	local tmp="${oo}.tmp.$$"
+	cmd="pdftk $(get_master_name) cat $newspec output $tmp"
 	echo $cmd 1>&2
-	$cmd || abort "aborted command pdftk"
+	if ! $cmd; then
+	    rm -f "$tmp"
+	    abort 6 "aborted command pdftk"
+	fi
+	mv -f "$tmp" "$oo" || abort 6 "impossibile rinominare $tmp in $oo"
 	echo generated: $oo
     fi
 }
@@ -91,17 +105,38 @@ extract() {
 	spec+="$1 "
 	shift
     done
-    export DELTA
-    local newspec=$(echo "$spec" | perl -ne 's/([\d]+)/$1+$ENV{DELTA}/eog; s/_/ /og; print;')
     local ofile="$1"
     local extra="$2"
+
+    # validazione: qualunque dato mancante interrompe l'esecuzione prima di
+    # produrre file (evita estratti spuri come output//-01-I.pdf):
+    [[ -n "${spec// /}" ]] \
+	|| abort 5 "extract $ofile $extra: nessuna specifica di pagine"
+    [[ -n "$ofile" && -n "$extra" ]] \
+	|| abort 5 "extract: codice o descrizione vuoti ('$ofile' '$extra')"
+    [[ "$ofile" != */* && "$extra" != */* ]] \
+	|| abort 5 "extract: '/' non ammesso in codice/descrizione ('$ofile' '$extra')"
+    [[ "${DELTA:-}" =~ ^-?[0-9]+$ ]] \
+	|| abort 5 "extract $ofile $extra: DELTA non impostato o non numerico ('${DELTA:-}')"
+    [[ "${THISLEVEL:-}" =~ ^[1-9][0-9]*$ ]] \
+	|| abort 5 "extract $ofile $extra: THISLEVEL non impostato o non valido ('${THISLEVEL:-}'); manca il source del genitore?"
+
+    export DELTA
+    local newspec=$(echo "$spec" | perl -ne 's/([\d]+)/$1+$ENV{DELTA}/eog; s/_/ /og; print;')
+    [[ -n "${newspec// /}" ]] \
+	|| abort 5 "extract $ofile $extra: traduzione delle pagine fallita"
     local n=
-    local str=
+    local var=
+    local val=
+    local str2=
     for n in $(seq 1 $THISLEVEL); do
-	str+="\$LEVEL$n/"
+	var="LEVEL$n"
+	val="${!var:-}"
+	[[ -n "$val" && "$val" != */* ]] \
+	    || abort 5 "extract $ofile $extra: $var non impostato o non valido ('$val') con THISLEVEL=$THISLEVEL; manca il source del genitore?"
+	str2+="$val/"
     done
-    local str2=$(eval echo "$str")
-    
+
     # npad currently not used any more:
     local npad=
     printf -v npad "%03d" "$N"
@@ -110,6 +145,8 @@ extract() {
     local odir="$OUTROOT/${str2}"
     [[ $PREFIXMODE == PREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" "${str2//\//-}-" "$ofile-$extra"
     [[ $PREFIXMODE == NOPREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" ""  "$ofile-$extra"
+    # in modalità PREFIX il test precedente è falso: non deve diventare lo stato di uscita
+    return 0
 }
 
 DIR="$1"

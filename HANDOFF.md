@@ -134,4 +134,69 @@ versionabile usa testi di prova, non una copia integrale delle pagine CEI.
 - Leggere `AGENTS.md` per le convenzioni complete e le precauzioni su nomi PDF,
   DELTA, foglie `final`, file preesistenti e rigenerazione degli estratti.
 
+## Intervento del 27 novembre 2026: niente estratti spuri da run.sh
+
+Con la catena di `source` interrotta (Anno B senza genitore) `extract` produceva
+`output//-01-I.pdf`: `eval` falliva su `LEVEL1` non definita senza fermare lo
+script, e `DELTA` non impostato veniva trattato come 0. Ora `run.sh`:
+
+- prima di creare file valida `THISLEVEL`, ogni `LEVELn`, `DELTA` intero,
+  specifica di pagine, codice e descrizione; in caso contrario `abort 5`;
+- legge i livelli con l'espansione indiretta, senza `eval`;
+- in `pdftk_cmd` rifiuta directory fuori da `$OUTROOT/<livelli>` o basename
+  che iniziano con `-`;
+- scrive su un file `.tmp.<pid>` e lo rinomina solo se pdftk riesce, così un
+  estratto parziale non viene poi saltato come «esistente»; in caso di errore usa
+  `abort 6`.
+
+Verifiche: `bash -n run.sh`; esecuzioni su un albero di prova con un falso pdftk
+(genitore mancante, `DELTA` mancante, caso corretto in `BOTH`, pdftk fallito).
+Nei casi di errore non viene creato alcun file.
+
+## Intervento del 27 novembre 2026: genera_spec.py
+
+Nuovo assistente per scrivere gli `exec.sh` (`genera_spec.py`, pacchetto
+`spec_helper/`, test in `tests/test_spec_helper.py`), pensato sia per uso
+interattivo sia per un agente (`--json`, correzioni per pagina fisica d'inizio).
+Documentazione in README e AGENTS.
+
+Modifiche collegate a `run.sh`: `OUTROOT` accetta `EXTRACT_OUTROOT`; `extract`
+termina con `return 0` (registro, punto 11), così `run.sh` restituisce 0 in
+modalità PREFIX quando riesce.
+
+Verifiche:
+
+- ANNO_B/TEMPO_DI_AVVENTO proposto automaticamente coincide riga per riga con
+  la specifica scritta a mano (figure fisiche 15-16 e 33-34 omesse);
+- tutte le cartelle esistenti rigenerate con `--modello` sé stesse e confrontate
+  per pagine fisiche: 197 estratti su 216 identici, le differenze sono i
+  cumulativi DPDS ed errori reali delle specifiche;
+- `verifica` su tutte le foglie con `final`: 197 OK, 8 AVVISO (cumulativi e
+  Battesimo A), 11 ERRORE; nessun falso allarme individuato. Errori e righe
+  corrette nel registro, punto 19 (confermati anche i sospetti 6 e 7);
+- `python3 -m unittest discover -s tests -v`: tutti i test passano.
+
+Le specifiche esistenti **non** sono state corrette né i PDF in `output/`
+rigenerati: il registro riporta le righe proposte.
+
+### Albero assistito (`genera_spec.py confronta`)
+
+`assisted/` contiene un albero alternativo rigenerato dal PDF. È versionato
+soltanto `assisted/decisioni.json`, inizializzato con i cumulativi
+`0624`/`0629`/`0815` di A e C; il resto è ignorato da Git. Codice in
+`spec_helper/assisted.py`; nucleo condiviso con `proponi` in
+`spec_helper/generate.py`.
+
+- 28 foglie: 15 esistenti, 9 cartelle vuote (B e C), 4 sezioni senza
+  cartella (B Tempo Ordinario, Feriale Avvento e Pasqua). Tutte generate senza
+  errori; le 158 estrazioni delle cartelle nuove o vuote sono anteprime.
+- Risultato: `output/` contro l'attuale `spec/` coincide in 216 file, 1 obsoleto e
+  1 orfano. L'attuale `spec/` contro `assisted/` coincide in 201 file, 15 diversi
+  e 1 rinominato. Dettagli nel registro, punti 19 e 20.
+- Prima esecuzione completa 9 min 51 s, su 8 CPU con pdftk-java; con la cache per
+  foglia una nuova esecuzione senza modifiche richiede 55 s. Tre esecuzioni
+  (seriale, parallela, con cache) hanno dato rapporti identici.
+- Test: `tests/test_spec_helper.py` copre decisioni, scoperta delle foglie,
+  costruzione, confronto e cache.
+
 Non sono stati eseguiti commit o push, né modificati o rigenerati i PDF.

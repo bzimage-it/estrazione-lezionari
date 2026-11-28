@@ -4,3 +4,7 @@
 /.venv/
 __pycache__/
 find_path.sh
+/assisted/spec/
+/assisted/output/
+/assisted/attuale/
+/assisted/rapporto.json

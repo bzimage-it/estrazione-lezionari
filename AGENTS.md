@@ -16,9 +16,9 @@ Per le date richieste si assume che i PDF siano già presenti e coerenti in
 
 Non includere PDF originali o estratti nei commit. Conservare i file locali
 estranei alla modifica; all'inizio di questa attività erano presenti numerosi
-PDF, file ausiliari ed esempi non tracciati. `output/`, `wa-msg/`, `.venv/` e le
-cache Python sono esclusi da Git. Una destinazione personalizzata dei messaggi
-non è automaticamente esclusa.
+PDF, file ausiliari ed esempi non tracciati. `output/`, `wa-msg/`, `.venv/`, le
+cache Python e le parti generate di `assisted/` sono esclusi da Git.
+Una destinazione personalizzata dei messaggi non è automaticamente esclusa.
 
 ## Estrazione Bash e struttura di spec
 
@@ -28,7 +28,6 @@ non è automaticamente esclusa.
 - Ogni `exec.sh` include prima il genitore con
   `source $1/exec.sh $(dirname $1)`, fino a `spec/exec.sh`, che non include altro.
   Gli script condividono funzioni e variabili: non sono programmi indipendenti.
-  L'anno B contiene ancora un'inizializzazione incompleta: vedere il registro.
 - `run_all.sh [modalità]` cerca le directory con il marcatore vuoto `final` e
   invoca `run.sh` per ciascuna; la modalità predefinita è `PREFIX`.
   **Semantica richiesta:** `final` identifica una foglia e deve interrompere la
@@ -58,6 +57,10 @@ non è automaticamente esclusa.
 - `PREFIX` ripete la gerarchia nel basename; `NOPREFIX` la omette; `BOTH` crea
   entrambe le forme. Esempio: `DF/A/TO/DF-A-TO-11-XI.pdf` e
   `DF/A/TO/11-XI.pdf`. Non normalizzare automaticamente maiuscole, zeri o suffissi.
+- `extract` interrompe tutto (`abort 5`) se `THISLEVEL`, un `LEVELn`, `DELTA`,
+  le pagine, il codice o la descrizione mancano o non sono validi: non deve mai
+  produrre file fuori dalla gerarchia (es. `output//-01-I.pdf`). `pdftk` scrive su un
+  file temporaneo rinominato solo in caso di successo.
 - Un PDF di destinazione già esistente viene saltato. Correggere `exec.sh` non
   aggiorna gli estratti già generati: pianificare una rigenerazione mirata quando
   richiesta, senza cancellare indiscriminatamente `output/`.
@@ -67,6 +70,38 @@ Unix (`md5sum`, `find`, `xargs`, `seq`, ecc.). La documentazione storica nel REA
 contiene descrizioni superate: confrontarle sempre con il codice.
 `find_path.sh` elenca URL degli estratti presenti; `wav2mp3.sh` è un ausiliario
 audio con ffmpeg/id3 e può eliminare MP3 di destinazione. Non serve al generatore.
+
+## Assistente per le specifiche (genera_spec.py)
+
+- Codice in `spec_helper/`: `pages.py` (pdftotext, numero stampato, tipo di
+  pagina, titolo), `plan.py` (sezioni, celebrazioni, DELTA, righe `extract`),
+  `naming.py` (codici/descrizioni), `chain.py` (lettura statica della catena di
+  `exec.sh`), `verify.py` (controllo dei PDF estratti), `cli.py`.
+- Comandi: `analizza`, `proponi`, `verifica`. Per un agente: `proponi --json
+  --stdout`, poi `--correggi/--salta/--unisci/--cumulativo` indicizzati per
+  pagina fisica d'inizio, scrittura senza `--stdout`, infine `verifica --json`.
+  Non usare `--sovrascrivi` su specifiche scritte a mano senza richiesta.
+- `DELTA` è emesso come `DELTA=$((fisica-stampata))` sulla prima pagina di
+  ogni estratto quando cambia; dopo una figura interna gli intervalli restano
+  nello stesso DELTA e il commento riporta le pagine stampate/fisiche reali.
+- Euristiche verificate sui quattro PDF attuali (DF A/B/C, Feriale): inizio =
+  pagina con piede numerato e almeno due righe maiuscole prima di un'etichetta
+  di lettura; pagina di avvertenze = «celebrazione» senza alcuna etichetta di
+  lettura, non estratta. Rigenerando le cartelle esistenti, 197 estratti su 216
+  coincidono pagina per pagina; le differenze sono cumulativi voluti o errori
+  reali delle specifiche (registro, punto 19). Un nuovo PDF con layout diverso
+  richiede di ricontrollare queste euristiche con `analizza`.
+- I nomi proposti vanno confermati: provengono dal modello dell'altro anno,
+  da `lectionary.py` o dal titolo. `genera_wa.py` trova i PDF per codice.
+- `confronta` crea `assisted/` (vedere README): `assisted/decisioni.json` è
+  l'unica parte versionata e l'unica fonte delle scelte manuali dell'albero
+  assistito; `assisted/spec`, `assisted/output`, `assisted/attuale` e
+  `rapporto.json` sono rigenerati e ignorati da Git. Non correggere a mano
+  `assisted/spec`. `assisted/` non sostituisce `spec/`: le correzioni passano in
+  `spec/` una per volta, su richiesta, perché i nomi di `output/` sono pubblici.
+  La cache degli estratti è `assisted/<albero>/.firme.json`.
+- `verifica` imposta `EXTRACT_OUTROOT` (supportato da `run.sh`, default
+  `output`) su una cartella temporanea: non tocca `output/`.
 
 ## Generatore WhatsApp
 
@@ -137,6 +172,8 @@ audio con ffmpeg/id3 e può eliminare MP3 di destinazione. Non serve al generato
 ## Verifiche e passaggio di consegne
 
 Eseguire `python3 -m unittest discover -s tests -v` dopo modifiche funzionali.
+Per modifiche a `spec_helper/` confrontare anche, sui PDF reali, le proposte con
+le cartelle esistenti e rieseguire `verifica` sulle foglie con `final`.
 I test offline usano HTML rappresentativo con preghiere inventate e file
 temporanei: non dipendono dalla rete o dai PDF personali. Per modifiche al parser
 controllare anche poche pagine CEI reali, con una/due/tre collette, e il caso

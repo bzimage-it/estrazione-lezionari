@@ -187,6 +187,121 @@ Se *non conosci* linux o non ne hai dimestichezza puoi contribuire mediante un l
 
 
 
+# Assistente per le specifiche (genera_spec.py)
+
+`genera_spec.py` aiuta a scrivere l'`exec.sh` di una cartella di `spec/` leggendo
+il PDF del lezionario. Richiede Python >= 3.10 e `pdftotext` (poppler-utils);
+`verifica` richiede anche ciò che serve a `run.sh` (pdftk, ecc.).
+
+La numerazione stampata non coincide con quella fisica del PDF: ci sono pagine
+introduttive e, fra le celebrazioni, figure artistiche con una pagina bianca,
+non numerate nel lezionario ma presenti nel PDF. Il programma ricava per ogni
+pagina fisica il numero stampato (piede o intestazione «Pagina N»), riconosce
+figure e bianche (nessun testo), pagine di sezione e inizio di ogni celebrazione
+(titolo maiuscolo su almeno due righe), e calcola `DELTA = fisica - stampata`.
+
+```bash
+# Tabella fisica/stampata/DELTA/tipo, per controllare a vista una zona del PDF.
+python3 genera_spec.py analizza 77a22eec2d03b55693d79991e1e1d017.pdf --stampate 9-40
+
+# Propone l'exec.sh della cartella; chiede conferma per ogni celebrazione.
+python3 genera_spec.py proponi spec/DOMENICALE_E_FESTIVO/ANNO_B/TEMPO_DI_NATALE
+
+# Esegue il vero run.sh in una cartella temporanea e controlla i PDF prodotti.
+python3 genera_spec.py verifica spec/DOMENICALE_E_FESTIVO/ANNO_B/TEMPO_DI_NATALE
+```
+
+`proponi`:
+
+- usa il PDF `<MD5>.pdf` indicato dagli `exec.sh` superiori (o `--pdf`, che deve
+  avere lo stesso MD5) e controlla che la catena di `source` sia integra;
+- prende l'intervallo dalla pagina di sezione con il nome della cartella
+  (`TEMPO_DI_NATALE` → «TEMPO DI NATALE»), oppure da `--sezione`, `--stampate`
+  o `--fisiche`;
+- propone codice e descrizione prendendoli dalla stessa cartella di un altro anno
+  (o da `--modello`), poi dalle regole di `wa_messages/lectionary.py`, infine
+  dal titolo; i nomi sono pubblici, quindi controllarli;
+- in modo interattivo: Invio accetta, `c`/`d` cambiano codice/descrizione,
+  `s` salta, `u` unisce con la successiva, `+` aggiunge un cumulativo (come
+  `0624` accanto a `0624a`/`0624b`), `q` annulla;
+- scrive `exec.sh` e il marcatore `final`; non sovrascrive un `exec.sh` esistente
+  senza `--sovrascrivi` (copia in `exec.sh~`); `--stdout` stampa soltanto.
+
+`verifica` segnala, per ogni PDF: pagine non numerate (figure), bianche o di
+sezione, salti nella numerazione, prima pagina che non apre una celebrazione,
+inizio di altre celebrazioni, assenza delle letture o del Vangelo, Vangelo non
+concluso da «Parola del Signore». Con `--file` controlla PDF già estratti.
+
+Uso non interattivo (script, agenti): `--json` stampa un risultato JSON su stdout
+e i messaggi su stderr. Le correzioni si indicano con la pagina fisica d'inizio
+della celebrazione, riportata nella proposta (`fisica_inizio`):
+
+```bash
+python3 genera_spec.py proponi spec/.../DAL_PROPRIO_DEI_SANTI --json --stdout \
+    --cumulativo 485=0624:24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA \
+    --correggi 523=1101:1_NOV_Tutti_i_Santi --salta 531 --unisci 541
+python3 genera_spec.py verifica spec/.../DAL_PROPRIO_DEI_SANTI --json
+```
+
+Codici di uscita: 0 riuscito, 1 avvisi/errori negli estratti o file non scritto,
+2 uso errato (cartella, PDF, intervallo, pagina d'inizio inesistente).
+
+## Albero assistito: genera_spec.py confronta
+
+`confronta` rigenera dal PDF un albero alternativo e lo confronta con quello
+attuale, senza toccare `spec/` né `output/`:
+
+| Percorso | Contenuto | Git |
+|---|---|---|
+| `assisted/decisioni.json` | scelte non deducibili dal PDF (cumulativi, rinomine, salti, intervalli) | versionato |
+| `assisted/spec/` | `exec.sh` proposti; livelli superiori copiati da `spec/` | ignorato |
+| `assisted/output/` | estratti di `run.sh` su `assisted/spec/` | ignorato |
+| `assisted/attuale/` | estratti di `run.sh` sull'attuale `spec/` | ignorato |
+| `assisted/rapporto.json` | rapporto dell'ultima esecuzione | ignorato |
+
+Le foglie sono le cartelle di `spec/` con `final`, le cartelle foglia vuote e le
+sezioni del PDF ancora senza cartella (anteprima, per esempio
+`ANNO_B/TEMPO_ORDINARIO`). Non modificare a mano `assisted/spec`: viene ricreato
+a ogni esecuzione. Le scelte vanno in `decisioni.json`:
+
+```json
+{
+  "cartelle_escluse": [],
+  "cartelle": {
+    "DOMENICALE_E_FESTIVO/ANNO_C/DAL_PROPRIO_DEI_SANTI": {
+      "nota": "Cumulativi vigilia + giorno.",
+      "cumulativo": ["497=0624:24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA"],
+      "correggi": [], "salta": [], "unisci": []
+    }
+  }
+}
+```
+
+I numeri sono le pagine fisiche d'inizio delle celebrazioni, come in `proponi`.
+Il rapporto contiene tre parti:
+
+1. `output/` rispetto a quanto produce oggi `spec/`: estratti obsoleti (generati
+   prima di una correzione e mai rigenerati) o non più prodotti;
+2. `spec/` attuale rispetto ad `assisted/`: `diverso`, `rinominato` (stesso
+   contenuto, nome diverso), solo da una parte, anteprime delle cartelle nuove;
+3. `verifica` sugli estratti di `assisted/output`.
+
+Il confronto è sul testo pagina per pagina, non sui byte (pdftk non produce
+file identici). Per default codici e descrizioni vengono da `spec/`, quindi il
+confronto riguarda le pagine; `--senza-modello` misura anche i nomi proposti.
+
+```bash
+python3 genera_spec.py confronta                    # tutto; esito 0 solo se nessuna differenza
+python3 genera_spec.py confronta --solo spec/DOMENICALE_E_FESTIVO/ANNO_B/TEMPO_DI_NATALE
+python3 genera_spec.py confronta --json             # per un agente
+```
+
+La prima esecuzione completa richiede circa 10 minuti (pdftk-java). Le
+successive riusano gli estratti delle foglie il cui `exec.sh` non è cambiato
+(i commenti non contano); se cambiano `run.sh` o i livelli superiori si rigenera
+tutto. `--da-capo` ignora la cache; `--senza-attuale` salta la parte 1;
+`--paralleli N` limita le esecuzioni contemporanee di `run.sh`.
+
 # Generare messaggi WhatsApp
 
 `genera_wa.py` prepara un file UTF-8 `WA-AAAA-MM-GG.txt` per ciascuna data,

@@ -7,6 +7,11 @@ figure, pagine bianche e pagine non necessarie alla proclamazione. `output/`
 rispecchia l'indice dei lezionari in forma abbreviata ed è pubblicabile tale e
 quale sotto `https://www.bzimage.it/lect/`. Nomi e percorsi costituiscono quindi
 un'interfaccia pubblica: una rinomina cambia i link già distribuiti.
+Correggere un nome **errato** (refuso, numero sbagliato) è comunque ammesso:
+che i vecchi link errati non siano più raggiungibili è accettato. Non servono
+redirect né copie col vecchio nome; il PDF col vecchio nome va eliminato da
+`output/` e dal sito (vedere `elimina_pdf_obsoleti.sh`). Restano da evitare
+le rinomine non necessarie di nomi corretti.
 
 Il generatore Python prepara file di testo per WhatsApp, su invocazione manuale.
 Non sono richiesti cron, invii automatici, pubblicazione o rigenerazione dei PDF.

@@ -200,3 +200,15 @@ soltanto `assisted/decisioni.json`, inizializzato con i cumulativi
   costruzione, confronto e cache.
 
 Non sono stati eseguiti commit o push, né modificati o rigenerati i PDF.
+
+## Intervento del 28 novembre 2026: correzioni a spec/
+
+Applicate, su conferma, le correzioni dei punti 2, 3, 19 e 20 di
+`ERRORS_FOUND.md` (righe ricavate con `genera_spec.py proponi --stdout --json`):
+A NAT 06; A TP 2, 3, 7, 9; C TRI 1; FETF TQ 30-36 e 46; C TO 32 rinominato
+`XXXII`; `SANTA_FAMIGLIA` (A e B NAT); A DPDS `0624` cumulativo 491-500.
+`verifica` su tutte le foglie: nessun errore, solo i 6 avvisi attesi sui
+cumulativi. B NAT e B TQ (aggiunte dall'utente) risultano corrette.
+**Da fare:** `output/` non è ancora rigenerato; cambiano nome
+`DF-C-TO-32-XXXI` → `XXXII` e `DF-A-NAT-02-SANTA_FAMIGLIEA…` → `…FAMIGLIA…`
+(link pubblici).

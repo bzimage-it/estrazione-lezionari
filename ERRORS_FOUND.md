@@ -30,6 +30,8 @@ Il basename passa da `DF-A-TO-19-IX.pdf` a `DF-A-TO-19-XIX.pdf`.
 
 ### 2. Anno C: XXXII domenica indicata come XXXI
 
+**Risolto (28 novembre 2026)** in `spec/`; i PDF già presenti in `output/` vanno rigenerati.
+
 File: `spec/DOMENICALE_E_FESTIVO/ANNO_C/TEMPO_ORDINARIO/exec.sh`.
 Sostituire:
 
@@ -46,6 +48,8 @@ extract 414-418 32 XXXII
 Il basename passa da `DF-C-TO-32-XXXI.pdf` a `DF-C-TO-32-XXXII.pdf`.
 
 ### 3. Anno A: refuso nel nome della Santa Famiglia
+
+**Risolto (28 novembre 2026)** in `spec/`; i PDF già presenti in `output/` vanno rigenerati. Corretto anche in ANNO_B/TEMPO_DI_NATALE, dove il nome era stato copiato.
 
 File: `spec/DOMENICALE_E_FESTIVO/ANNO_A/TEMPO_DI_NATALE/exec.sh`.
 Sostituire:
@@ -350,6 +354,8 @@ non è coinvolto nell'estrazione o nella generazione WhatsApp.
 
 ### 19. Estratti con figure, pagine di sezione o intervalli sfalsati
 
+**Risolto (28 novembre 2026)** in `spec/`; i PDF già presenti in `output/` vanno rigenerati. `verifica` sulle cartelle corrette non riporta più errori.
+
 Rilevati in due modi indipendenti. `genera_spec.py verifica` esegue `run.sh` in una
 cartella temporanea e controlla i PDF prodotti. `genera_spec.py proponi --stdout`
 ricostruisce le pagine dal PDF originale e le confronta con quelle delle
@@ -425,7 +431,7 @@ e l'albero `assisted/` rileva:
   conto dei link già distribuiti.
 - `DF-C-TO-32-XXXI.pdf` ha lo stesso contenuto della XXXII domenica: conferma il
   punto 2.
-- **Incoerenza da decidere** in `DAL_PROPRIO_DEI_SANTI`. Nell'anno A `0624`
+- **Risolto (28 novembre 2026): anno A `0624` ora cumulativo (491-500).** Incoerenza in `DAL_PROPRIO_DEI_SANTI`. Nell'anno A `0624`
   contiene solo la Messa del giorno (stampate 496-500, come `0624b`), mentre `0629`
   e `0815` dell'anno A e tutti e tre i cumulativi dell'anno C uniscono vigilia e
   giorno. `assisted/decisioni.json` li tratta tutti come cumulativi; l'anno A

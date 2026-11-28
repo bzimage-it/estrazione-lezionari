@@ -46,7 +46,7 @@ let DELTA+=2
 extract 298-301 26 II_Settimana_Sabato
 
 # 3a settimana:
-DELTA=$((236-302))
+DELTA=$((336-302))
 extract 302-306 30 III_Settimana_Messa_ad_Libitum
 extract 307-308 311-313 31 III_Settimana_Lunedi
 let DELTA+=2
@@ -66,7 +66,7 @@ let DELTA+=2
 extract 346-350 43 IV_Settimana_Mercoledi
 extract 351-355 44 IV_Settimana_Giovedi
 extract 356-359 45 IV_Settimana_Venerdi
-extract 360 362-365 46 IV_Settimana_Sabato
+extract 360 363-365 46 IV_Settimana_Sabato
 
 # 5a settimana:
 DELTA=$((406-364))

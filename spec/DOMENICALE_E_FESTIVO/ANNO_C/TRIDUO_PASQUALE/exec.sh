@@ -10,7 +10,7 @@ N=1
 # e quella mostata dalla prima pagina che voglio estrarre:
 
 # TRIDUO PASQUALE:
-DELTA=$((155-135))
+DELTA=$((157-135))
 
 extract 135-136 139-141 1 Giovedi_Santo_Vespertina_Cena_del_Signore
 

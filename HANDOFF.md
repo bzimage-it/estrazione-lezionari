@@ -209,9 +209,11 @@ A NAT 06; A TP 2, 3, 7, 9; C TRI 1; FETF TQ 30-36 e 46; C TO 32 rinominato
 `XXXII`; `SANTA_FAMIGLIA` (A e B NAT); A DPDS `0624` cumulativo 491-500.
 `verifica` su tutte le foglie: nessun errore, solo i 6 avvisi attesi sui
 cumulativi. B NAT e B TQ (aggiunte dall'utente) risultano corrette.
-**Da fare:** `output/` non è ancora rigenerato; cambiano nome
-`DF-C-TO-32-XXXI` → `XXXII` e `DF-A-NAT-02-SANTA_FAMIGLIEA…` → `…FAMIGLIA…`
-(link pubblici).
+Cambiano nome `DF-C-TO-32-XXXI` → `XXXII` e `DF-A-NAT-02-SANTA_FAMIGLIEA…` →
+`…FAMIGLIA…`. `elimina_pdf_obsoleti.sh` ha cancellato da `output/` i 20 PDF
+errati o orfani (16 da rigenerare, 4 vecchi nomi incl. `DF-A-TO-19-IX`); poi
+`run.sh` li ha rigenerati (19 PDF, `verifica --file` tutti OK). L'utente ha
+stabilito (AGENTS.md) che i vecchi link errati possono smettere di funzionare.
 
 ## Intervento del 28 novembre 2026: completati DF anni B e C
 
@@ -221,3 +223,53 @@ via `--cumulativo`), C AVV e NAT. `verifica`: 78 estratti, 75 OK e 3 avvisi
 attesi sui cumulativi. Codici e descrizioni identici nei tre anni.
 Estratti prodotti in `output/` (78 nuovi PDF). I tre lezionari DF sono ora
 coperti per intero.
+
+## Stato al 28 novembre 2026 e prossimi passi (passaggio a un altro agente)
+
+**Repository.** `origin` è ora `https://github.com/bzimage-it/estrazione-lezionari.git`
+(il vecchio nome reindirizza). Ultimi commit: correzioni a `spec/` (`0b70be7`),
+DF B e C completi (`6e23166`), commit dell'utente su AGENTS.md (`225453c`).
+Non tracciati e da lasciare stare: PDF originali, `examples/`, `*Messages*`,
+`claude-lastsession.sh`. Da committare: aggiornamenti di questo passaggio
+(`HANDOFF.md`, `ERRORS_FOUND.md`, `assisted/decisioni.json` con i cumulativi B).
+
+**Copertura di `spec/`.**
+
+| Ramo | Stato |
+|---|---|
+| DF anni A, B, C | completi: 8 tempi ciascuno, stessi codici e nomi nei tre anni (A ha in più `OLM`) |
+| FETF Natale, Quaresima | completi (15 e 40 estratti) |
+| FETF Avvento | **manca**: 25 celebrazioni, fisiche 62-194 del PDF feriale |
+| FETF Pasqua | **manca**: 42 celebrazioni, fisiche 462-646 |
+
+`verifica` su tutte le foglie: nessun ERRORE; solo 9 AVVISO attesi sui
+cumulativi `0624`/`0629`/`0815` di A, B, C.
+
+**Decisione aperta: nomi per FETF Avvento e Pasqua.** Non esiste un modello,
+quindi `proponi` assegna codici progressivi. In `spec/` convivono due stili:
+Natale progressivo (`01 Ottava_di_Natale_29_Dicembre`), Quaresima settimana+giorno
+(`11 I_Settimana_Lunedi`, `30 III_Settimana_Messa_ad_Libitum`). Proposta fatta
+all'utente, **in attesa di risposta**: stile Quaresima, cioè Avvento `11`-`16`,
+`21`-`26`, `31`-`36` e ferie `1217`-`1224`; Pasqua `11`-`16` (Ottava) e
+`21`-`76` (settimane II-VII); descrizioni tipo `I_Settimana_Lunedi`. Le domeniche
+non sono nel feriale. Procedura: `mkdir` della cartella, `proponi --stdout
+--json`, poi scrittura con `--correggi FISICA=COD:DESCR` per ogni estratto,
+`verifica`, `run.sh <cartella> PREFIX`. Verificare l'ultima celebrazione di
+Avvento (24 dicembre, Messa del mattino) e i confini delle sezioni.
+
+**`output/` locale** è allineato a `spec/`: 311 PDF DF + 55 FETF.
+**Sito `bzimage.it/lect/`** (gestito dall'utente con FileZilla): risulta da
+fare, salvo conferma dell'utente,
+1. cancellare i PDF elencati da `./elimina_pdf_obsoleti.sh --lista` (forme PREFIX
+   e NOPREFIX); FileZilla non ha script, suggerito `curl -Q "*DELE <percorso>"`;
+2. caricare i 19 PDF rigenerati e i 78 nuovi di `output/DF/B` e `output/DF/C`.
+
+**Albero assistito.** `assisted/rapporto.json` e le cartelle generate risalgono
+al 27 novembre, prima delle correzioni: rieseguire `python3 genera_spec.py
+confronta` (~10 min la prima volta per le foglie cambiate). Atteso: `attuale`
+e `assisted` coincidono per tutto DF; differenze solo nelle anteprime FETF
+Avvento/Pasqua.
+
+**Ancora aperti nel registro (`ERRORS_FOUND.md`)**, non richiesti finora:
+punti 8-10 (etichette negli esempi WhatsApp), 13-15 (`run.sh`, `run_all.sh`),
+16-18 (commenti, README storico, `wav2mp3.sh`).

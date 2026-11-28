@@ -3,11 +3,19 @@
   "cartelle_escluse": [],
   "cartelle": {
     "DOMENICALE_E_FESTIVO/ANNO_A/DAL_PROPRIO_DEI_SANTI": {
-      "nota": "Cumulativi vigilia + giorno, come nell'anno C. L'attuale spec/ estrae 0624 solo con la Messa del giorno: da decidere.",
+      "nota": "Cumulativi vigilia + giorno, come negli anni B e C (0624 reso cumulativo in spec/ il 28/11/2026).",
       "cumulativo": [
         "521=0624:24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA",
         "531=0629:29_GIU_SANTI_PIETRO_E_PAOLO_APOSTOLI",
         "546=0815:15_AGO_Assunzione_della_BVM"
+      ]
+    },
+    "DOMENICALE_E_FESTIVO/ANNO_B/DA_PROPRIO_DEI_SANTI": {
+      "nota": "Cumulativi vigilia + giorno, come negli anni A e C.",
+      "cumulativo": [
+        "485=0624:24_GIU_NATIVITA_DI_SAN_GIOVANNI_BATTISTA",
+        "495=0629:29_GIU_SANTI_PIETRO_E_PAOLO_APOSTOLI",
+        "510=0815:15_AGO_Assunzione_della_BVM"
       ]
     },
     "DOMENICALE_E_FESTIVO/ANNO_C/DAL_PROPRIO_DEI_SANTI": {

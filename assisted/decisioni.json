@@ -25,6 +25,356 @@
         "507=0629:29_GIU_SANTI_PIETRO_E_PAOLO_APOSTOLI",
         "522=0815:15_AGO_Assunzione_della_BVM"
       ]
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_01": {
+      "fisiche": "12-31",
+      "short": "01"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_02": {
+      "fisiche": "32-51",
+      "short": "02"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_03": {
+      "fisiche": "52-75",
+      "short": "03"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_04": {
+      "fisiche": "76-97",
+      "short": "04"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_05": {
+      "fisiche": "98-120",
+      "short": "05"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_06": {
+      "fisiche": "121-143",
+      "short": "06"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_07": {
+      "fisiche": "144-165",
+      "short": "07"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_08": {
+      "fisiche": "166-189",
+      "short": "08"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_09": {
+      "fisiche": "190-217",
+      "short": "09"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_10": {
+      "fisiche": "218-236",
+      "short": "10"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_11": {
+      "fisiche": "237-258",
+      "short": "11"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_12": {
+      "fisiche": "259-284",
+      "short": "12"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_13": {
+      "fisiche": "285-309",
+      "short": "13"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_14": {
+      "fisiche": "310-335",
+      "short": "14"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_15": {
+      "fisiche": "336-357",
+      "short": "15"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_16": {
+      "fisiche": "358-380",
+      "short": "16"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_17": {
+      "fisiche": "381-405",
+      "short": "17"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_18": {
+      "fisiche": "406-435",
+      "short": "18"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_19": {
+      "fisiche": "436-461",
+      "short": "19"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_20": {
+      "fisiche": "462-486",
+      "short": "20"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_21": {
+      "fisiche": "487-507",
+      "short": "21"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_22": {
+      "fisiche": "508-529",
+      "short": "22"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_23": {
+      "fisiche": "530-549",
+      "short": "23"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_24": {
+      "fisiche": "550-571",
+      "short": "24"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_25": {
+      "fisiche": "572-590",
+      "short": "25"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_26": {
+      "fisiche": "591-615",
+      "short": "26"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_27": {
+      "fisiche": "616-639",
+      "short": "27"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_28": {
+      "fisiche": "640-657",
+      "short": "28"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_29": {
+      "fisiche": "658-678",
+      "short": "29"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_30": {
+      "fisiche": "679-696",
+      "short": "30"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_31": {
+      "fisiche": "697-717",
+      "short": "31"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_32": {
+      "fisiche": "718-740",
+      "short": "32"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_33": {
+      "fisiche": "741-764",
+      "short": "33"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_DISPARI/SETTIMANA_34": {
+      "fisiche": "765-789",
+      "short": "34"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_01": {
+      "fisiche": "13-36",
+      "short": "01"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_02": {
+      "fisiche": "37-61",
+      "short": "02"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_03": {
+      "fisiche": "62-86",
+      "short": "03"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_04": {
+      "fisiche": "87-111",
+      "short": "04"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_05": {
+      "fisiche": "112-135",
+      "short": "05"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_06": {
+      "fisiche": "136-155",
+      "short": "06"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_07": {
+      "fisiche": "156-179",
+      "short": "07"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_08": {
+      "fisiche": "180-202",
+      "short": "08"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_09": {
+      "fisiche": "203-225",
+      "short": "09"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_10": {
+      "fisiche": "226-248",
+      "short": "10"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_11": {
+      "fisiche": "249-275",
+      "short": "11"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_12": {
+      "fisiche": "276-300",
+      "short": "12"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_13": {
+      "fisiche": "301-324",
+      "short": "13"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_14": {
+      "fisiche": "325-348",
+      "short": "14"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_15": {
+      "fisiche": "349-375",
+      "short": "15"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_16": {
+      "fisiche": "376-401",
+      "short": "16"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_17": {
+      "fisiche": "402-424",
+      "short": "17"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_18": {
+      "fisiche": "425-454",
+      "short": "18"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_19": {
+      "fisiche": "455-481",
+      "short": "19"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_20": {
+      "fisiche": "482-507",
+      "short": "20"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_21": {
+      "fisiche": "508-528",
+      "short": "21"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_22": {
+      "fisiche": "529-551",
+      "short": "22"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_23": {
+      "fisiche": "552-574",
+      "short": "23"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_24": {
+      "fisiche": "575-597",
+      "short": "24"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_25": {
+      "fisiche": "598-617",
+      "short": "25"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_26": {
+      "fisiche": "618-639",
+      "short": "26"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_27": {
+      "fisiche": "640-662",
+      "short": "27"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_28": {
+      "fisiche": "663-683",
+      "short": "28"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_29": {
+      "fisiche": "684-706",
+      "short": "29"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_30": {
+      "fisiche": "707-726",
+      "short": "30"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_31": {
+      "fisiche": "727-746",
+      "short": "31"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_32": {
+      "fisiche": "747-766",
+      "short": "32"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_33": {
+      "fisiche": "767-791",
+      "short": "33"
+    },
+    "FERIALE_TEMPO_ORDINARIO/ANNO_PARI/SETTIMANA_34": {
+      "fisiche": "792-812",
+      "short": "34"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/BEATA_VERGINE_MARIA": {
+      "fisiche": "733-792",
+      "short": "BVM"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/DEDICAZIONE_DELLA_CHIESA": {
+      "fisiche": "703-732",
+      "short": "DED"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/DOTTORI_DELLA_CHIESA": {
+      "fisiche": "921-958",
+      "short": "DOT"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/MARTIRI": {
+      "fisiche": "793-846",
+      "short": "MAR"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/PASTORI": {
+      "fisiche": "847-920",
+      "short": "PAS"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/SANTI_E_SANTE": {
+      "fisiche": "981-1110",
+      "short": "SS"
+    },
+    "CELEBRAZIONI_DEI_SANTI/COMUNI/VERGINI": {
+      "fisiche": "959-980",
+      "short": "VER"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/AGOSTO": {
+      "fisiche": "393-477",
+      "short": "08"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/APRILE": {
+      "fisiche": "192-218",
+      "short": "04"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/DICEMBRE": {
+      "fisiche": "652-700",
+      "short": "12"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/FEBBRAIO": {
+      "fisiche": "127-164",
+      "short": "02"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/GENNAIO": {
+      "fisiche": "78-125",
+      "short": "01"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/GIUGNO": {
+      "fisiche": "266-333",
+      "short": "06"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/LUGLIO": {
+      "fisiche": "335-391",
+      "short": "07"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/MAGGIO": {
+      "fisiche": "220-264",
+      "short": "05",
+      "nota": "CI identifica il Cuore Immacolato, mobile, nella posizione del volume."
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/MARZO": {
+      "fisiche": "166-190",
+      "short": "03"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/NOVEMBRE": {
+      "fisiche": "581-650",
+      "short": "11",
+      "nota": "Il 2 novembre conserva insieme i tre schemi: il primo e il secondo condividono la fisica 593."
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/OTTOBRE": {
+      "fisiche": "540-579",
+      "short": "10"
+    },
+    "CELEBRAZIONI_DEI_SANTI/PROPRIO/SETTEMBRE": {
+      "fisiche": "479-538",
+      "short": "09"
     }
   }
 }

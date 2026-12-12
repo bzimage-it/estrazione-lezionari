@@ -5,7 +5,7 @@ import re
 from .lectionary import PdfReference, cycle_for
 from .models import Celebration
 
-SQUARES = {"bianco": "⬜", "rosso": "🟥", "verde": "🟩", "viola": "🟪", "rosa": "🩷", "nero": "⬛"}
+SQUARES = {"bianco": "⬜", "rosso": "🟥", "verde": "🟩", "viola": "🟪", "rosa": "🌸", "nero": "⬛"}
 
 
 def warning(text: str) -> str:

@@ -27,6 +27,25 @@ Una destinazione personalizzata dei messaggi non è automaticamente esclusa.
 
 ## Estrazione Bash e struttura di spec
 
+- Ogni `extract` riuscito crea anche il corrispondente file testuale WhatsApp
+  `.wa` in `eseg/`, nella radice del progetto, con la stessa gerarchia breve
+  dei PDF. Il basename ha sempre il prefisso completo, anche con `NOPREFIX`
+  o `BOTH`: si crea un solo `.wa` per estratto. `eseg/` e i suoi contenuti
+  sono destinati a Git; non aggiungerli agli esclusi.
+  Si usa `touch` solo se il file non esiste, senza modificare contenuto o
+  timestamp dei file presenti. La creazione avviene anche se il PDF esiste
+  già ed è saltato; un'estrazione PDF fallita non crea il relativo `.wa`.
+  Il contenuto esegetico sarà arricchito da altri processi.
+  Le istruzioni per redigerlo e salvarlo nel `.wa` corrispondente sono in
+  `eseg/CRITERI_DI_GENERAZIONE.md`: identificare l'estratto, controllare le letture e integrare
+  eventuali note esistenti. Dopo ogni compilazione o aggiornamento verificato,
+  eseguire `git add` del solo `.wa` elaborato; se non riesce, spiegare il
+  motivo e suggerire il comando esatto.
+  Ogni nota deve corrispondere esattamente a un PDF, essere riutilizzabile
+  senza date civili e contenere complessivamente 600–800 parole. CEI aiuta
+  a individuare gli estratti; il PDF determina le letture da commentare.
+  `EXTRACT_OUTROOT` non cambia la posizione di `eseg/`: anche le invocazioni
+  dell'assistente Python possono aggiungervi i file mancanti.
 - `run.sh <directory-in-spec> PREFIX|NOPREFIX|BOTH` si posiziona nella propria
   directory ed esegue tramite `source` un solo `exec.sh`, passando la directory
   del genitore come primo argomento. Non visita da solo le directory figlie.

@@ -79,6 +79,45 @@ class ExtractPathsTests(unittest.TestCase):
         ))
         self.assertTrue((self.root / "output/DEFAULT/DEFAULT-01-Prova.pdf").is_file())
 
+    def test_exegesis_always_uses_prefix_in_project_root(self):
+        for mode in ("PREFIX", "NOPREFIX", "BOTH"):
+            with self.subTest(mode=mode):
+                self.assert_success(self.run_script(
+                    "run.sh", "leaf", mode, EXTRACT_SPECROOT="alternate",
+                    EXTRACT_OUTROOT=str(Path(self.temp.name) / mode),
+                ))
+                files = list((self.root / "eseg").rglob("*.wa"))
+                self.assertEqual(files, [self.root / "eseg/ALT/ALT-01-Prova.wa"])
+                self.assertEqual(files[0].read_bytes(), b"")
+
+    def test_missing_exegesis_created_for_existing_pdf_and_preserved(self):
+        pdf = self.root / "output/DEFAULT/DEFAULT-01-Prova.pdf"
+        pdf.parent.mkdir(parents=True)
+        pdf.write_bytes(b"PDF esistente")
+        self.pdftk.write_text("#!/bin/bash\nexit 7\n")
+        self.assert_success(self.run_script("run.sh", "spec/leaf", "PREFIX"))
+        text = self.root / "eseg/DEFAULT/DEFAULT-01-Prova.wa"
+        self.assertEqual(text.read_bytes(), b"")
+        text.write_text("*Testo esegetico*\n")
+        os.utime(text, ns=(1000000000, 2000000000))
+        before = text.stat()
+        self.assert_success(self.run_script("run.sh", "spec/leaf", "PREFIX"))
+        self.assertEqual(text.read_text(), "*Testo esegetico*\n")
+        self.assertEqual(text.stat().st_mtime_ns, before.st_mtime_ns)
+        self.assertEqual(pdf.read_bytes(), b"PDF esistente")
+
+    def test_exegesis_preserves_multilevel_hierarchy(self):
+        leaf = self.root / "spec/leaf/exec.sh"
+        leaf.write_text(leaf.read_text().replace(
+            "THISLEVEL=1\nLEVEL1=DEFAULT",
+            "THISLEVEL=3\nLEVEL1=DF\nLEVEL2=A\nLEVEL3=TO",
+        ))
+        self.assert_success(self.run_script("run.sh", "spec/leaf", "BOTH"))
+        self.assertEqual(
+            list((self.root / "eseg").rglob("*.wa")),
+            [self.root / "eseg/DF/A/TO/DF-A-TO-01-Prova.wa"],
+        )
+
     def test_run_accepts_branch_relative_to_configured_root(self):
         self.assert_success(self.run_script(
             "run.sh", "leaf", "NOPREFIX", EXTRACT_SPECROOT="alternate",
@@ -112,6 +151,7 @@ class ExtractPathsTests(unittest.TestCase):
         result = self.run_script("run_all.sh", EXTRACT_SPECROOT="alternate")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(list((self.root / "output").rglob("*.pdf*")), [])
+        self.assertFalse((self.root / "eseg").exists())
 
 
 if __name__ == "__main__":

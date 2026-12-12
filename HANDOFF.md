@@ -1,6 +1,132 @@
 # Passaggio di consegne
 
-Aggiornato: 28 novembre 2026.
+Aggiornato: 12 dicembre 2026.
+
+## Controllo del messaggio liturgico associato
+
+Aggiunto a `eseg/CRITERI_DI_GENERAZIONE.md` il controllo del messaggio
+`wa-msg/WA-AAAA-MM-GG.txt` (anche con suffissi per più liturgie), verificando
+celebrazione e PDF. Se manca, eseguire `genera_wa.py --date` con la data
+richiesta e l'eventuale `--choose` verificato; se fallisce, segnalare mancanza,
+motivo e comando esatto. Distinguere le bozze dai messaggi completi e
+preservare eventuali modifiche manuali nei file già presenti. Nessuna
+generazione richiesta in questo intervento documentale; `wa-msg/` resta
+esclusa da Git.
+
+## Criteri pubblici della directory esegetica
+
+L'utente ha spostato `ESEG.md` in `eseg/CRITERI_DI_GENERAZIONE.md`.
+Aggiunta una premessa per i lettori con origine assistita da IA, possibili
+errori, distinzione dalle fonti ufficiali e assenza di revisione umana
+implicita. Spiegati file vuoti, rapporto uno a uno con i PDF e aggiornamenti
+progressivi. Il documento deve accompagnare la pubblicazione FTP nella
+radice dell'alberatura esegetica; i percorsi operativi si riferiscono invece
+al progetto sorgente. Aggiornati i rimandi operativi in `AGENTS.md` e
+`README.md`; i riferimenti a `ESEG.md` sotto descrivono il nome storico.
+Intervento solo documentale, controllato con `git diff --check`.
+Esplicitato ulteriormente che le note sono generate in modo assistito
+mediante agenti IA e che il documento è soprattutto un'istruzione per
+l'agente, pubblicata nella radice dell'alberatura per trasparenza.
+
+## Prima nota esegetica compilata
+
+Per il 13 dicembre 2026 la pagina CEI identifica la III domenica di Avvento,
+anno B, colore rosa. Letto integralmente il PDF locale
+`output/DF/B/AVV/DF-B-AVV-03-III.pdf` e compilato il corrispondente
+`eseg/DF/B/AVV/DF-B-AVV-03-III.wa`, prima vuoto: 696 parole contando gli
+elementi separati da spazi, nuovo titolo del modello, nessuna data civile,
+collegamento finale al PDF. Verificati riferimenti e assenza di alternative
+nell'estratto; consultate anche le annotazioni bibliche USCCB per il commento.
+Tentato `git add` del solo `.wa`, come previsto da `ESEG.md`: fallito perché
+`.git` è in sola lettura (impossibile creare `index.lock`). Comando da
+eseguire localmente: `git add -- eseg/DF/B/AVV/DF-B-AVV-03-III.wa`.
+
+## Formattazione delle istruzioni esegetiche
+
+Convertito `ESEG.md` in Markdown con titoli gerarchici, elenchi e blocchi
+testuali per gli esempi WhatsApp, preservando il contenuto delle istruzioni.
+Controllata la struttura del documento; nessuna modifica funzionale.
+
+Aggiornate poi le istruzioni di `ESEG.md` per cercare il `.wa` già generato
+in `eseg/`, verificare la corrispondenza con PDF e letture CEI e salvarvi il
+messaggio WhatsApp in UTF-8. Prevista integrazione delle note presenti e
+segnalazione dei casi mancanti o ambigui. Nessuna nota esegetica compilata
+in questo intervento; aggiunto il rimando in `AGENTS.md`.
+Su richiesta dell'utente, dopo ogni compilazione o aggiornamento verificato
+di un `.wa` va eseguito `git add` del singolo file; se non è possibile,
+vanno riportati il motivo e il comando esatto da eseguire. Regola aggiunta
+in `ESEG.md` e `AGENTS.md`.
+
+Precisato il criterio editoriale: una nota per PDF, contenuto determinato
+dall'estratto e CEI come ausilio alla sua identificazione. Note riutilizzabili,
+senza date civili, con collegamento finale al PDF e lunghezza obbligatoria
+complessiva di 600–800 parole. Sempre una frase minima di contesto per
+prima lettura, seconda lettura e Vangelo, subordinata al commento della
+pericope. Più PDF pertinenti richiedono altrettante note nei rispettivi `.wa`.
+
+## File esegetici `.wa` — 12 dicembre 2026
+
+Implementata in `run.sh`, dopo ogni estrazione riuscita o salto di un PDF
+esistente, la creazione con `touch` del solo `.wa` mancante in
+`<progetto>/eseg/<gerarchia breve>/`. Il nome ha sempre il prefisso completo,
+con tutte le modalità (`PREFIX`, `NOPREFIX`, `BOTH`). Nessuna modifica al
+contenuto o ai timestamp dei file esistenti. `eseg/` è destinata a Git e non
+è esclusa; sarà popolata dalle successive esecuzioni, senza generazione
+massiva in questo intervento. Il contenuto sarà curato da altri processi.
+
+La destinazione è fissa anche con `EXTRACT_OUTROOT` personalizzato e per le
+invocazioni dell'assistente Python. Aggiornati `AGENTS.md` e `README.md`.
+Verifiche: `bash -n run.sh` e 115 test offline superati, compresi modalità,
+gerarchia a più livelli, lancio da altra directory, PDF già presente,
+preservazione del testo e del timestamp, fallimento dell'estrazione.
+Test eseguiti in directory temporanee, senza rigenerare PDF personali né
+popolare `eseg/` del progetto. Modifiche locali preesistenti conservate.
+
+## Pillole OLM — 7 dicembre 2026, ODS completato
+
+Autorizzata l’elaborazione del PDF locale
+`output/DF/A/DF-A-OLM-ORDINAMENTO_DELLE_LETTURE_DELLA_MESSA.pdf` con modello
+`pillole.ods`, da conservare immutato. Creati `genera_pillole.py` e
+`pillole_olm/`: parser Poppler bbox, lettura dei vocabolari del modello,
+accorpamenti espliciti in `scelte.json` e generazione JSON/ODS. Documentazione in
+`pillole_olm/README.md`. Nessuna dipendenza Python aggiunta.
+
+Eseguito `python3 genera_pillole.py`: risultato locale ignorato da Git
+`wa-msg/pillole-olm.json`, con tutti i §§1–125, 93 pillole OLM più una
+editoriale originale, tutte le 123 note
+e le tre tabelle finali. Ciascuno dei 123 richiami è presente nel corpo ed è
+collegabile alla relativa nota. Eliminati apici dal testo WhatsApp,
+intestazioni, piedi e sillabazione di fine riga; ricomposti i capoversi dal
+margine giustificato e conservati gli elenchi interni. I paragrafi lunghi non
+sono abbreviati. Accorpamenti ammessi soltanto all’interno dell’intera stessa
+gerarchia e dello stesso periodo liturgico. Fra questi: 15–16 e 24–27.
+
+Ogni messaggio comincia esattamente con `*💊La pillola del lettore💊*`.
+Parte/capitolo usano le etichette originali di `valori`. Dopo la precisazione
+dell’utente, le 30 righe esistenti conservano ordine e dati F/G integralmente:
+le celle manuali sono copiate come XML, preservando date tipizzate, invii
+multipli e note. La pillola editoriale rimane nella posizione originaria.
+Le righe già esistenti non vengono fuse; è integrato il §16 nella riga del §15.
+I paragrafi mancanti vengono aggiunti in fondo, con F/G vuote.
+Il modello non comprende AVVENTO: §§93–94 hanno `N.A.`. L’inizio Parte Prima/
+Capitolo II è realmente §11, ma si conservano i valori del modello che
+indicano §10.
+
+Creato `pillole-completo.ods` nella directory del progetto con 94 righe di
+contenuto, i fogli originali `SEGMENTAZIONE` e `valori`, più `Note` e `Tabelle`.
+L’utente ha esplicitamente autorizzato la scrittura ZIP/XML standard in
+assenza del runtime della skill. `--output` cambia destinazione e
+`--solo-json` evita la scrittura del foglio. Per rigenerare conservando
+successive annotazioni usare il file compilato come `--modello` e un altro
+`--output`: la generazione sostituisce la destinazione. Originale non modificato.
+
+Verifiche: 112 test offline superati e controlli sul PDF reale. Copertura
+completa senza duplicati, nessun paragrafo vuoto, F/G identiche al modello
+nelle 30 righe originali e vuote nelle nuove, foglio valori identico,
+convalide C/D/E su tutte le righe. Richiami 1–123 presenti e nessuna
+intestazione rimasta nei testi. Apertura ed esportazione in PDF con
+LibreOffice 24.2 e controllo visivo dei fogli; anteprime sotto `/tmp`.
+Modifiche preesistenti di `assisted/decisioni.json` e file estranei conservati.
 
 ## Richiesta e scelte concordate
 

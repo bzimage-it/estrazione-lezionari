@@ -54,6 +54,33 @@ per eseguire tutte i livello finali dare semplicemente il comando:
 
 gli output sono generati nella cartella ```output```. Questa non fa parte del repository e rimane a disposizione dell'utente.
 
+## Testi esegetici WhatsApp in `eseg/`
+
+Le [informazioni per i lettori e i criteri di generazione](eseg/CRITERI_DI_GENERAZIONE.md)
+descrivono origine, limiti e modalità di redazione delle note, anche con
+ausilio di intelligenza artificiale. Il documento accompagna le note nella
+radice dell'alberatura esegetica pubblicata via FTP.
+
+Ogni estrazione riuscita prepara anche un file testuale `.wa` nella directory
+`eseg/`, destinata a essere versionata insieme ai suoi contenuti. La gerarchia
+è quella breve dei PDF; il nome contiene sempre il prefisso completo:
+
+```text
+output/DF/A/TO/DF-A-TO-11-XI.pdf
+eseg/DF/A/TO/DF-A-TO-11-XI.wa
+```
+
+`run.sh` crea le directory necessarie e usa `touch` solo per i file mancanti.
+I file esistenti conservano contenuto e timestamp: altri processi arricchiranno
+il testo di informazione esegetica in formato WhatsApp.
+Il `.wa` mancante viene creato anche quando il PDF è già presente e saltato;
+se l'estrazione PDF fallisce, il relativo `.wa` non viene creato.
+
+Con `PREFIX`, `NOPREFIX` e `BOTH` viene sempre creato un solo `.wa` con prefisso.
+`eseg/` resta nella radice del progetto, indipendentemente dalla directory di
+lancio e da `EXTRACT_OUTROOT`. Questo vale anche quando `run.sh` è invocato
+da `run_all.sh` o dall'assistente Python (`verifica` e `confronta`).
+
 ## Directory di input e output
 
 Gli estrattori Bash accettano due variabili di ambiente:
@@ -566,3 +593,6 @@ letto o aggiornato dal generatore. Le sezioni storiche precedenti del README
 contengono dettagli superati, elencati nel registro degli errori; in particolare
 `extract` richiede oggi due argomenti finali, codice e descrizione, e `N` non
 contribuisce più al nome del file.
+
+Per l’estrazione delle pillole WhatsApp dall’OLM e i relativi accorpamenti,
+vedere [pillole_olm/README.md](pillole_olm/README.md).

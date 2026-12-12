@@ -150,6 +150,16 @@ extract() {
     local odir="${OUTROOT%/}/${str2}"
     [[ $PREFIXMODE == PREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" "${str2//\//-}-" "$ofile-$extra"
     [[ $PREFIXMODE == NOPREFIX || $PREFIXMODE == BOTH ]] && pdftk_cmd "$odir" ""  "$ofile-$extra"
+    # Un solo testo esegetico, sempre con prefisso e nella radice del progetto.
+    # Non toccare i file esistenti: altri processi ne curano il contenuto.
+    local edir="$PEGASO_SCRIPT_DIR/eseg/${str2}"
+    local eprefix
+    eprefix=$(echo "${str2//\//-}-" | sed -r 's/-{2,}/-/g')
+    local efile="${edir}${eprefix}${ofile}-${extra}.wa"
+    mkdir -p "$edir" || abort 5 "impossibile creare $edir"
+    if [[ ! -e "$efile" && ! -L "$efile" ]]; then
+        touch "$efile" || abort 5 "impossibile creare $efile"
+    fi
     # in modalità PREFIX il test precedente è falso: non deve diventare lo stato di uscita
     return 0
 }
